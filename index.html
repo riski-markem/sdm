@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3a5f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SDM Operasional">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>Operasional CV Sinergi Dua Mandiri</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <header class="app-kepala">
+    <div class="app-kepala-isi">
+      <img class="app-brand-icon" src="icons/icon-192.png" alt="" width="40" height="40">
+      <div class="app-merek">
+        <span class="app-nama">SDM Operasional</span>
+        <span class="app-subjudul">CV. Sinergi Dua Mandiri</span>
+      </div>
+      <div class="app-kepala-aksi">
+        <button type="button" id="tombol-instal" class="tombol-instal" hidden aria-label="Instal Aplikasi">Instal<span class="instal-lanjut"> Aplikasi</span></button>
+        <button type="button" class="nav-settings" id="nav-settings" data-aksi="tab" data-tab="pengaturan" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/></svg></button>
+        <span id="status-koneksi" class="status-koneksi status-tunggu" role="status">Menghubungkan...</span>
+      </div>
+    </div>
+    <nav id="navigasi" class="navigasi" aria-label="Menu utama"></nav>
+  </header>
+
+  <main id="konten" class="konten">
+    <noscript>Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript di browser Anda.</noscript>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="dialog-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="js/data-master.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/stok-produksi.js"></script>
+  <script src="js/penawaran.js"></script>
+  <script src="js/surat-jalan.js"></script>
+  <script src="js/customer.js"></script>
+  <script src="js/servis.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var tombol = document.getElementById('tombol-instal');
+      var promptTertunda = null;
+
+      function sudahTerpasang() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+          window.navigator.standalone === true;
+      }
+
+      function perangkatIos() {
+        var ua = window.navigator.userAgent;
+        return /iphone|ipad|ipod/i.test(ua) ||
+          (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+      }
+
+      function tampilkan(ya) {
+        if (tombol) tombol.hidden = !ya;
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+
+      if (!tombol || sudahTerpasang()) return;
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        promptTertunda = e;
+        tampilkan(true);
+      });
+
+      window.addEventListener('appinstalled', function () {
+        promptTertunda = null;
+        tampilkan(false);
+      });
+
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', function (e) {
+        if (e.matches) tampilkan(false);
+      });
+
+      if (perangkatIos()) tampilkan(true);
+
+      tombol.addEventListener('click', function () {
+        if (promptTertunda) {
+          var p = promptTertunda;
+          promptTertunda = null;
+          p.prompt();
+          tampilkan(false);
+          return;
+        }
+        if (perangkatIos()) {
+          window.alert('Untuk memasang di iPhone/iPad: buka menu Bagikan di Safari, lalu pilih "Tambah ke Layar Utama".');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
