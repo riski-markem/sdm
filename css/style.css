@@ -885,28 +885,12 @@ textarea.input {
     height: 7px;
     margin-right: 4px;
   }
-  .nav-settings {
-    display: none;
-    border: 0;
-    background: transparent;
-    color: white;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-  }
-  .nav-settings svg,
   .nav-tombol svg,
   .quick-icon svg,
   .kpi-icon svg {
     width: 23px;
     height: 23px;
     flex-shrink: 0;
-  }
-  .nav-settings.aktif {
-    background: #ffffff25;
   }
   .nav-tombol {
     display: flex;
@@ -1172,9 +1156,6 @@ textarea.input {
     height: 34px;
     flex-basis: 34px;
   }
-  .nav-settings {
-    display: flex;
-  }
   .tombol-instal {
     min-height: 36px;
     padding: 4px 8px;
@@ -1219,9 +1200,6 @@ textarea.input {
     color: #174e89;
     background: #e9f1fb;
     font-weight: 750;
-  }
-  .nav-pengaturan {
-    display: none;
   }
   .konten {
     padding: 16px 12px 22px;
@@ -1667,20 +1645,6 @@ textarea.input {
     gap: 9px;
     align-items: flex-start;
   }
-  .inv-item-icon {
-    display: grid;
-    place-items: center;
-    width: 37px;
-    height: 37px;
-    flex: 0 0 37px;
-    background: #e9f0fa;
-    color: #193b61;
-    border-radius: 10px;
-  }
-  .inv-item-icon svg {
-    width: 22px;
-    height: 22px;
-  }
   .inv-identity {
     flex: 1;
     min-width: 0;
@@ -1825,9 +1789,6 @@ textarea.input {
   }
 }
 @media screen and (max-width: 359px) {
-  .inv-item-icon {
-    display: none;
-  }
   .inv-card {
     padding: 10px;
   }
@@ -2820,5 +2781,82 @@ textarea.input {
   .crm-profile~.detail-grid .detail-item {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+}
+@media screen {
+  .quick-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #fff;
+  }
+  .quick-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .quick-stok {
+    background: #f57c00;
+  }
+  .quick-dokumen {
+    background: #00897b;
+  }
+  .quick-sj {
+    background: #1e88e5;
+  }
+  .quick-servis {
+    background: #e91e63;
+  }
+  .nav-tombol .ikon-dashboard {
+    color: #90caf9;
+  }
+  .nav-tombol .ikon-stok {
+    color: #ffb74d;
+  }
+  .nav-tombol .ikon-produksi {
+    color: #b39ddb;
+  }
+  .nav-tombol .ikon-dokumen {
+    color: #4db6ac;
+  }
+  .nav-tombol .ikon-customer {
+    color: #81c784;
+  }
+  .inv-metric-menipis .ikon-alert {
+    color: #f57c00;
+  }
+  .inv-metric-habis .ikon-alert {
+    color: #d32f2f;
+  }
+}
+@media screen and (max-width: 767px) {
+  .nav-tombol .ikon-dashboard {
+    color: #1e88e5;
+  }
+  .nav-tombol .ikon-stok {
+    color: #f57c00;
+  }
+  .nav-tombol .ikon-produksi {
+    color: #7e57c2;
+  }
+  .nav-tombol .ikon-dokumen {
+    color: #00897b;
+  }
+  .nav-tombol .ikon-customer {
+    color: #43a047;
+  }
+  .nav-dashboard.aktif {
+    background: #e3f2fd;
+  }
+  .nav-stok.aktif {
+    background: #fff3e0;
+  }
+  .nav-produksi.aktif {
+    background: #ede7f6;
+  }
+  .nav-dokumen.aktif {
+    background: #e0f2f1;
+  }
+  .nav-customer.aktif {
+    background: #e8f5e9;
   }
 }

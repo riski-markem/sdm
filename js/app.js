@@ -3,8 +3,7 @@ const TAB_APLIKASI = [
   { id: 'stok', label: 'Stok' },
   { id: 'produksi', label: 'Produksi' },
   { id: 'dokumen', label: 'Dokumen' },
-  { id: 'customer', label: 'Customer' },
-  { id: 'pengaturan', label: 'Pengaturan' }
+  { id: 'customer', label: 'Customer' }
 ];
 
 const SUB_DOKUMEN = [
@@ -142,7 +141,7 @@ function tabelHtml(kolom, baris, pesanKosong) {
 
 function kartuAngka(label, nilai, nada) {
   const ikon = {'Perlu Follow Up':'customer','Customer Menurun':'trend','Menurun':'trend','Tindak Lanjut Servis':'servis','Stok Menipis':'alert','Jenis Barang':'stok','Penawaran Aktif':'dokumen','Surat Jalan Draft':'sj','Produksi Hari Ini':'produksi','Customer':'customer'};
-  return '<div class="kartu kartu-angka' + (nada ? ' kartu-' + nada : '') + '"><div class="kpi-icon">' + uiIcon(ikon[label] || 'dashboard') + '</div><div class="angka">' + escapeHtml(nilai) + '</div><div class="label">' + escapeHtml(label) + '</div></div>';
+  return '<div class="kartu kartu-angka' + (nada ? ' kartu-' + nada : '') + '">' + (nada ? '<div class="kpi-icon">' + uiIcon(ikon[label] || 'alert') + '</div>' : '') + '<div class="angka">' + escapeHtml(nilai) + '</div><div class="label">' + escapeHtml(label) + '</div></div>';
 }
 
 function kartuPanel(judul, isi, tombolHtml) {
@@ -223,22 +222,26 @@ function kunciTombol(form, terkunci) {
 }
 
 const UI_ICON = {
-  dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  stok: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/>',
-  produksi: '<path d="M3 21V10l6 4V9l6 5V3h5l1 18zM7 17h1m4 0h1m4 0h1"/>',
-  dokumen: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
-  customer: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
-  pengaturan: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',
-  servis: '<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>',
-  sj: '<path d="M3 5h12v13H3zM15 10h4l2 3v5h-6"/><circle cx="7" cy="19" r="2" fill="white"/><circle cx="18" cy="19" r="2" fill="white"/>',
-  alert: '<path d="M12 3 2 20h20zM12 9v4m0 3v.1"/>',
-  trend: '<path d="m3 6 7 7 4-4 7 8m-6 0h6v-6"/>',
-  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
-  chevron: '<path d="m9 6 6 6-6 6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>'
+  dashboard: '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>',
+  stok: '<path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z"/>',
+  produksi: '<path d="M22 22H2V10l7-3v2l5-2v3h3l1-8h3v20z"/>',
+  dokumen: '<path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>',
+  customer: '<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 ' +
+    '8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 ' +
+    '1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>',
+  servis: '<path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/>',
+  sj: '<path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 ' +
+    '18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 ' +
+    '0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>',
+  alert: '<path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>',
+  trend: '<path d="M16 18l2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z"/>',
+  search: '<path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>',
+  chevron: '<path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>',
+  plus: '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>'
 };
 function uiIcon(name) {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (UI_ICON[name] || UI_ICON.dokumen) + '</svg>';
+  if (!name) return '';
+  return '<svg class="ikon ikon-' + name + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (UI_ICON[name] || UI_ICON.dokumen) + '</svg>';
 }
 function renderNavigasi() {
   const nav = elById('navigasi');
@@ -249,12 +252,6 @@ function renderNavigasi() {
       + t.id + '"' + (aktif ? ' aria-current="page"' : '') + ' aria-label="' + escapeHtml(t.label) + '">' + uiIcon(t.id)
       + '<span>' + escapeHtml(t.id === 'dashboard' ? 'Beranda' : t.label) + '</span></button>';
   }).join('');
-  const settings = elById('nav-settings');
-  if (settings) {
-    settings.classList.toggle('aktif', uiState.tab === 'pengaturan');
-    if (uiState.tab === 'pengaturan') settings.setAttribute('aria-current', 'page');
-    else settings.removeAttribute('aria-current');
-  }
 }
 
 function renderStatusKoneksi() {
@@ -268,7 +265,7 @@ function renderStatusKoneksi() {
 function shellDashboard() {
   return '<section class="quick-actions"><div class="section-heading"><h2>Akses cepat</h2></div><div class="quick-grid">' +
     [['Barang','barang-baru','stok'],['Penawaran','sph-baru','dokumen'],['Surat Jalan','sj-baru','sj'],['Laporan Servis','lks-baru','servis']].map(function (a) {
-      return '<button type="button" class="quick-button" data-aksi="' + a[1] + '"><span class="quick-icon">' + uiIcon(a[2]) + '</span><span>' + a[0] + '</span><span class="quick-add" aria-hidden="true">+</span></button>';
+      return '<button type="button" class="quick-button" data-aksi="' + a[1] + '"><span class="quick-icon quick-' + a[2] + '">' + uiIcon(a[2]) + '</span><span>' + a[0] + '</span><span class="quick-add" aria-hidden="true">+</span></button>';
     }).join('') + '</div></section><div id="isi-dashboard"></div>';
 }
 
@@ -384,6 +381,7 @@ function isiDashboard() {
     kartuPanel('Produksi Terbaru', tabelProduksi) +
     kartuPanel('Penawaran Aktif', tabelSph) +
     kartuPanel('Surat Jalan Draft', tabelSj) +
+    kartuPanel('Backup Data', panelBackup()) +
     '</div>';
   isiElemen('isi-dashboard', html);
 }
@@ -411,7 +409,7 @@ function shellStok() {
   const status = opsiSelect([{nilai:'aman',label:'Aman'},{nilai:'menipis',label:'Menipis'},{nilai:'habis',label:'Habis'},{nilai:'minimum',label:'Di batas minimum (dashboard)'}], st.status, 'Semua status');
   const urut = opsiSelect([{nilai:'kode',label:'Kode barang'},{nilai:'nama',label:'Nama A–Z'},{nilai:'prioritas',label:'Prioritas stok'}], st.urut);
   return '<section class="inv-summary" aria-label="Ringkasan seluruh inventaris">' +
-    [['','Jenis barang','stok'],['aman','Aman','stok'],['menipis','Menipis','alert'],['habis','Habis','alert']].map(function (r) {
+    [['','Jenis barang',''],['aman','Aman',''],['menipis','Menipis','alert'],['habis','Habis','alert']].map(function (r) {
       return '<button type="button" class="inv-metric inv-metric-' + (r[0] || 'semua') + '" data-aksi="stok-status" data-status="'
         + r[0] + '" aria-pressed="false"><span class="inv-metric-top">' + uiIcon(r[2]) + '<span>' + r[1] + '</span></span><strong data-inv-count="'
         + (r[0] || 'semua') + '">0</strong><span class="inv-metric-unit">jenis barang</span></button>';
@@ -429,8 +427,7 @@ function shellStok() {
 function kartuInventaris(item) {
   const status = statusInventaris(item);
   const unit = escapeHtml(item.satuan || '');
-  return '<article class="inv-card inv-card-' + status + '"><div class="inv-card-top"><div class="inv-item-icon">'
-    + uiIcon('stok') + '</div><div class="inv-identity"><span class="inv-code">' + escapeHtml(item.kode)
+  return '<article class="inv-card inv-card-' + status + '"><div class="inv-card-top"><div class="inv-identity"><span class="inv-code">' + escapeHtml(item.kode)
     + '</span><h3>' + escapeHtml(namaLengkap(item)) + '</h3><p>' + escapeHtml(item.kategori) + '</p></div>'
     + badgeInventaris(item) + '</div>' +
     '<div class="inv-quantities"><div><span>Stok tersedia</span><strong class="inv-stock-' + status + '">'
@@ -729,7 +726,7 @@ function docSummary(jenis, records, state) {
 }
 function docCard(jenis, row) {
   const sph = jenis === 'sph';
-  return '<article class="doc-card"><div class="doc-card-head"><div class="doc-card-id">'+uiIcon(sph?'dokumen':'sj')
+  return '<article class="doc-card"><div class="doc-card-head"><div class="doc-card-id">'
     +'<span>'+row[0]+'</span></div><div class="doc-status">'+row[5]+'</div></div><div class="doc-client">'
     +row[2]+'</div><div class="doc-card-meta"><div><small>Tanggal</small><strong>'+row[1]+'</strong></div><div><small>'
     +(sph?'Berlaku sampai':'Pengirim')+'</small><strong>'+row[4]+'</strong></div></div><div class="doc-card-value"><small>'
@@ -880,7 +877,7 @@ function isiLaporanServis() {
         escapeHtml(lap.teknisi||'-'),lksCondition(lap),badgeStatus(lap.status)+' '+lksFollowBadge(lap)+(lap.tanggalTindakLanjut
         ?'<div class="sub">'+formatTanggalIndonesia(lap.tanggalTindakLanjut)+'</div>':''),lksActions(lap)]);
   const cards=list.map(lap=>'<article class="doc-card lks-card"><div class="doc-card-head"><div class="doc-card-id">'
-      +uiIcon('servis')+'<span>'+escapeHtml(lap.noLaporan||'DRAFT')+'</span></div>'+badgeStatus(lap.status)
+      +'<span>'+escapeHtml(lap.noLaporan||'DRAFT')+'</span></div>'+badgeStatus(lap.status)
       +'</div><div class="doc-client">'+escapeHtml(lap.klien)+'</div><div class="lks-unit">'+escapeHtml(lap.unitMesin
         ||'Unit belum diisi')+(lap.serialUnit?' · SN '+escapeHtml(lap.serialUnit):'')+'</div><div class="doc-card-meta"><div><small>Tanggal / kunjungan</small><strong>'
       +formatTanggalIndonesia(lap.tanggal)+' · '+escapeHtml(lap.jenisKunjungan)+'</strong></div><div><small>Teknisi</small><strong>'
@@ -1080,7 +1077,7 @@ function crmActions(c,m) {return '<div class="aksi-grup">'+htmlTombol('Detail','
       ?' tombol-utama':''))+htmlTombol('Ubah','customer-ubah',{id:c.id,detail:'0'},'tombol-kecil')+'</div>';}
 function crmCard(r) {
  const c=r.customer,m=r.ringkasan,f=m.followUpTerakhir;
- return '<article class="doc-card crm-card"><div class="doc-card-head"><div class="doc-card-id">'+uiIcon('customer')
+ return '<article class="doc-card crm-card"><div class="doc-card-head"><div class="doc-card-id">'
    +'<span>'+escapeHtml(c.pic||'Customer')+'</span></div>'+badgeStatus(m.status)+'</div><div class="doc-client">'
    +escapeHtml(c.nama)+'</div><div class="doc-card-meta"><div><small>Order terakhir</small><strong>'+crmDate(m.terakhirOrder)
    +'</strong><small>'+escapeHtml(teksHariLalu(m.hariSejak)||'')+'</small></div><div><small>Batas tanpa order</small><strong>'
@@ -1158,7 +1155,7 @@ function bukaDetailCustomer(id) {
         ||'-'),escapeHtml(f.hasil||'-')+(f.tanggalFollowUpBerikut?'<div class="sub">Jadwal berikut: '+crmDate(f.tanggalFollowUpBerikut)
         +'</div>':''),htmlTombol('Hapus','followup-hapus',{id:f.id,customer:c.id},'tombol-kecil tombol-bahaya'))),
       'Belum ada catatan follow up');
-  const html='<div class="crm-profile"><div class="crm-profile-head">'+uiIcon('customer')+'<div><strong>'
+  const html='<div class="crm-profile"><div class="crm-profile-head">'+'<div><strong>'
     +escapeHtml(c.nama)+'</strong><div class="sub">'+escapeHtml(c.pic||'PIC belum diisi')+'</div></div>'
     +badgeStatus(m.status)+'</div>'+crmTrend(m.tren)+'</div>'+aksi+grid+'<p class="crm-hint">Menampilkan hingga 10 dokumen terbaru per jenis; seluruh catatan follow up ditampilkan. Order berasal dari Surat Jalan final, bukan pembayaran.</p>'
     +section('follow','Riwayat follow up',follow.length,followList)+section('quotes','Penawaran',quotes.length,
@@ -1281,33 +1278,13 @@ function bukaSubDokumen(sub) {
   pindahTab('dokumen');
 }
 
-function shellPengaturan() {
-  return '<div id="isi-pengaturan"></div>' +
-    '<section class="kartu panel"><div class="panel-kepala"><h2>Backup Data</h2></div>' +
-    '<p>Unduh seluruh data (master, produksi, penawaran, Surat Jalan, customer, laporan servis, follow up) sebagai file JSON, atau pulihkan dari file backup.</p>' +
+function panelBackup() {
+  return '<p>Unduh seluruh data (master, produksi, penawaran, Surat Jalan, customer, laporan servis, follow up) sebagai file JSON, atau pulihkan dari file backup.</p>' +
     '<div class="aksi-grup">' +
       htmlTombol('Unduh Backup JSON', 'unduh-backup', null, 'tombol-utama') +
       htmlTombol('Pulihkan dari Backup', 'pilih-berkas-backup', null, 'tombol-bahaya') +
     '</div>' +
-    '<input type="file" id="berkas-backup" accept=".json,application/json" hidden>' +
-    '</section>';
-}
-
-function isiPengaturan() {
-  const p = PROFIL_PERUSAHAAN;
-  const status = uiState.online === null ? 'Menghubungkan...' : (uiState.online ? 'Terhubung ke Firebase' : 'Terputus dari Firebase');
-  let html = '<section class="kartu panel"><div class="panel-kepala"><h2>Koneksi</h2></div><p>' + escapeHtml(status) + '</p></section>';
-  html += '<section class="kartu panel"><div class="panel-kepala"><h2>Profil Perusahaan</h2></div>';
-  if (profilBelumDiisi()) html += '<div class="peringatan">Profil belum diisi. Ubah PROFIL_PERUSAHAAN di js/penawaran.js.</div>';
-  html += tabelHtml([{ label: 'Data' }, { label: 'Nilai' }], [
-    ['Nama', escapeHtml(p.nama)],
-    ['Alamat', escapeHtml(p.alamat)],
-    ['Telepon', escapeHtml(p.telepon)],
-    ['Email', escapeHtml(p.email)],
-    ['Direktur', escapeHtml(p.direktur)],
-    ['Sales', escapeHtml(p.sales)]
-  ], '') + '</section>';
-  isiElemen('isi-pengaturan', html);
+    '<input type="file" id="berkas-backup" accept=".json,application/json" hidden>';
 }
 
 async function pulihkanDariBerkas(input) {
@@ -1737,8 +1714,7 @@ const TAB_VIEW = {
   stok: { shell: shellStok, isi: isiStok },
   produksi: { shell: shellProduksi, isi: isiProduksi },
   dokumen: { shell: shellDokumen, isi: isiDokumen },
-  customer: { shell: shellCustomer, isi: isiCustomer },
-  pengaturan: { shell: shellPengaturan, isi: isiPengaturan }
+  customer: { shell: shellCustomer, isi: isiCustomer }
 };
 
 function renderTab() {
@@ -1750,8 +1726,7 @@ function renderTab() {
     stok: ['Manajemen Stok', 'Cari dan kelola inventaris barang'],
     produksi: ['Produksi', 'Kelola produksi, repacking, dan riwayat'],
     dokumen: ['Dokumen', 'Penawaran, surat jalan, dan laporan servis'],
-    customer: ['Customer', 'Pantau pelanggan dan tindak lanjut'],
-    pengaturan: ['Pengaturan', 'Profil perusahaan, koneksi, dan backup']
+    customer: ['Customer', 'Pantau pelanggan dan tindak lanjut']
   }[uiState.tab];
   konten.innerHTML = '<div class="page-heading"><div><h1>' + escapeHtml(meta[0]) + '</h1><p>' + escapeHtml(meta[1]) + '</p></div></div>' + view.shell();
   view.isi();
@@ -1800,7 +1775,6 @@ async function mulaiAplikasi() {
     pantauKoneksi(function (online) {
       uiState.online = online;
       renderStatusKoneksi();
-      if (uiState.tab === 'pengaturan') segarkanTab();
     });
     uiState.siap = true;
     renderTab();
