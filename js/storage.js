@@ -6,7 +6,7 @@ const FIREBASE_CONFIG = {
   appId: '1:876136646908:web:9b7b6303baff9a48476f79'
 };
 
-const ROOT_PATH = 'operasionalCv';
+const ROOT_PATH = 'operasionalCv2';
 const KOLEKSI_DATA = ['masterItems', 'bomRecipes', 'productionLogs', 'quotations', 'deliveryOrders', 'customers', 'serviceReports', 'followUps', 'invoices'];
 
 const dataApp = {
