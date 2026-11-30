@@ -109,6 +109,10 @@ function fieldHtml(label, inputHtml, kelas) {
   return '<label class="field' + (kelas ? ' ' + kelas : '') + '"><span class="field-label">' + escapeHtml(label) + '</span>' + inputHtml + '</label>';
 }
 
+function fieldPenandatangan(label, terpilih, labelKosong) {
+  return fieldHtml(label, '<select class="input" name="penandatangan">' + htmlOpsiPenandatangan(terpilih, labelKosong) + '</select>');
+}
+
 function kakiFormHtml(labelSimpan) {
   return '<div class="modal-kaki">' +
     '<button type="button" class="tombol" data-aksi="tutup-modal">Batal</button>' +
@@ -505,6 +509,7 @@ function bukaModalBarang(id) {
     '<div class="baris-form">' +
       fieldHtml('Stok minimum', '<input class="input" type="number" name="minStok" min="0" step="' + langkah + '" value="' + escapeHtml(item.minStok || 0) + '">') +
     '</div>' +
+    '<div class="baris-hapus">' + htmlTombol('Hapus Barang', 'hapus-barang', { id: id }, 'tombol-bahaya') + '</div>' +
     kakiFormHtml('Simpan') +
     '</form>';
   bukaModal('Atur Barang', html, { jenis: 'barang' }, 'kecil');
@@ -605,10 +610,11 @@ function shellProduksi() {
   const riwayat = uiState.produksiRiwayat;
   return '<div id="prod-summary" class="prod-summary"></div>' +
     '<form data-form="produksi" class="prod-form">' +
-    '<section class="kartu panel prod-plan"><div class="prod-section-head"><span class="prod-step">01</span><div><h2>Rencana repacking</h2><p>Pilih produk dan tentukan jumlah produksi.</p></div></div>' +
+    '<section class="kartu panel prod-plan"><div class="prod-section-head"><span class="prod-step">01</span><div><h2>Rencana repacking</h2><p>Pilih produk lalu isi jumlah drigen (cairan) atau jumlah unit (perakitan).</p></div></div>' +
     fieldHtml('Produk jadi', '<select class="input" name="produk" required>' + opsiSelect(produk, terpilih, 'Pilih produk...') + '</select>') +
     '<div class="prod-capacity" id="prod-capacity" aria-live="polite"></div>' +
-    '<div class="prod-qty-row">' + fieldHtml('Jumlah produksi', '<input class="input" type="number" name="qty" min="1" step="1" placeholder="0" required inputmode="numeric">') +
+    '<div class="prod-qty-row"><label class="field"><span class="field-label" id="prod-qty-label">Jumlah drigen</span>' +
+    '<input class="input" type="number" name="qty" min="1" step="1" placeholder="0" required inputmode="numeric"></label>' +
     '<button type="button" class="tombol prod-max" data-aksi="produksi-maks">Gunakan maks.</button></div>' +
     '<div class="prod-fields">' + fieldHtml('Tanggal', '<input class="input" type="date" name="tanggal" value="' + tanggalHariIni() + '">') +
     fieldHtml('PIC / operator', '<input class="input" type="text" name="pic" placeholder="Nama operator">') + '</div></section>' +
@@ -626,6 +632,61 @@ function isiRingkasanProduksi() {
   isiElemen('prod-summary', metrics.map(m=>'<div class="prod-metric"><span>'+escapeHtml(m[0])+'</span><strong>'+formatAngka(m[1])+'</strong><small>'+escapeHtml(m[2])+'</small></div>').join(''));
 }
 
+function daftarBahanProduksi(resep, butuh) {
+  if (resepPerakitan(resep)) {
+    return butuh.komponen.map(function (k, i) {
+      const per = resep.komponen[i] ? resep.komponen[i].qty : 0;
+      return { id: k.itemId, jumlah: k.qty, per: per, label: 'Komponen', pembagi: 'unit' };
+    });
+  }
+  const bahan = [
+    { id: resep.bulkId, jumlah: butuh.bulkKg, per: BERAT_DRIGEN_KG, label: 'Bahan baku', pembagi: 'drigen' },
+    { id: resep.botolId, jumlah: butuh.botol, per: resep.qtyBotol, label: 'Kemasan', pembagi: 'botol hasil' }
+  ];
+  if (resep.stickerId) {
+    bahan.push({ id: resep.stickerId, jumlah: butuh.sticker, per: resep.qtySticker, label: 'Label / sticker', pembagi: 'botol hasil' });
+  }
+  return bahan;
+}
+
+function htmlKapasitasProduksi(resep, kapasitas) {
+  const angka = Number.isFinite(kapasitas) ? formatAngka(kapasitas) : '-';
+  if (resepPerakitan(resep)) {
+    return '<div><span>Kapasitas dari stok saat ini</span><strong>' + angka + ' <small>unit</small></strong></div>';
+  }
+  return '<div><span>Kapasitas dari stok saat ini</span><strong>' + angka + ' <small>drigen</small></strong></div>' +
+    '<div><span>Hasil per drigen ' + BERAT_DRIGEN_KG + ' Kg</span><strong>' + hitungHasilPerDrigen(resep) + ' <small>botol</small></strong></div>' +
+    '<div><span>Sisa terbuang per drigen</span><strong>' + formatAngka(hitungSisaPerDrigen(resep)) + ' <small>Kg</small></strong></div>';
+}
+
+function htmlBahanProduksi(b, validasi) {
+  const master = cariRecord('masterItems', b.id);
+  const tersedia = master ? Number(master.stok || 0) : 0;
+  const kurangGabungan = !!validasi && validasi.kekurangan.some(function (k) { return k.id === b.id; });
+  const cukup = !!master && tersedia >= b.jumlah && !kurangGabungan;
+  const satuan = master ? ' ' + escapeHtml(master.satuan) : '';
+  const persen = b.jumlah > 0 ? Math.max(0, Math.min(100, tersedia / b.jumlah * 100)) : 100;
+  return '<div class="prod-material"><div class="prod-material-top"><div><span>' + escapeHtml(b.label) + '</span><strong>' +
+    escapeHtml(master ? namaLengkap(master) : b.id || 'Bahan tidak tersedia') + '</strong><small>' + formatAngka(b.per) +
+    satuan + ' / ' + escapeHtml(b.pembagi) + '</small></div><span class="inv-badge ' + (cukup ? 'inv-aman' : 'inv-habis') +
+    '"><span></span>' + (cukup ? 'Cukup' : 'Kurang') + '</span></div><div class="prod-material-numbers"><div><span>Dibutuhkan</span><strong>' +
+    formatAngka(b.jumlah) + satuan + '</strong></div><div><span>Tersedia</span><strong>' + formatAngka(tersedia) +
+    satuan + '</strong></div></div><div class="prod-progress" role="progressbar" aria-label="Kecukupan bahan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+    Math.round(persen) + '"><span class="' + (cukup ? '' : 'prod-short') + '" style="width:' + persen + '%"></span></div></div>';
+}
+
+function htmlHasilProduksi(resep, produk, qty, validasi, butuh) {
+  if (!validasi.valid) {
+    return '<div class="prod-result prod-blocked"><strong>Bahan belum mencukupi</strong><p>' + escapeHtml(validasi.pesan) + '</p></div>';
+  }
+  const stokSesudah = formatAngka(Number(produk ? produk.stok || 0 : 0) + butuh.hasil);
+  const rincian = resepPerakitan(resep)
+    ? 'Hasil perakitan ' + formatAngka(butuh.hasil) + ' unit.'
+    : 'Hasil ' + formatAngka(butuh.hasil) + ' botol, sisa ' + formatAngka(butuh.sisaKg) + ' Kg dianggap terbuang.';
+  return '<div class="prod-result prod-ready"><strong>Bahan mencukupi</strong><p>' + rincian +
+    ' Estimasi stok barang jadi: ' + stokSesudah + ' unit setelah produksi.</p></div>';
+}
+
 function isiPreviewProduksi() {
   const form = document.querySelector('form[data-form="produksi"]');
   if (!form) return;
@@ -635,66 +696,76 @@ function isiPreviewProduksi() {
   const maxButton = form.querySelector('.prod-max');
   if (!resep) {
     maxButton.disabled = true;
+    isiElemen('prod-qty-label', 'Jumlah drigen');
     isiElemen('prod-capacity', '<p>Belum ada produk / resep yang dipilih.</p>');
     isiElemen('preview-produksi', '<div class="kosong">Pilih produk yang akan diproduksi.</div>');
     return;
   }
+  const perakitan = resepPerakitan(resep);
+  const satuanQty = perakitan ? 'unit' : 'drigen';
+  isiElemen('prod-qty-label', perakitan ? 'Jumlah unit dirakit' : 'Jumlah drigen');
   const kapasitas = hitungMaksProduksi(produkId);
   maxButton.disabled = !Number.isFinite(kapasitas) || kapasitas < 1;
-  isiElemen('prod-capacity', '<div><span>Kapasitas dari stok saat ini</span><strong>'+ (Number.isFinite(kapasitas)
-        ? formatAngka(kapasitas) : '—') +' <small>unit</small></strong></div><div><span>Estimasi per drigen '
-      +BERAT_DRIGEN_KG+' kg</span><strong>'+hitungEstimasiPerDrigen(resep.takaranKg)+' <small>unit</small></strong></div>');
+  isiElemen('prod-capacity', htmlKapasitasProduksi(resep, kapasitas));
   const qty = Number(form.elements.qty.value);
-  const validQty = Number.isInteger(qty) && qty > 0;
-  const butuh = hitungKebutuhanProduksi(resep, validQty ? qty : 1);
-  const bahan = [{id:resep.bulkId,jumlah:butuh.bulkKg,per:resep.takaranKg,label:'Bahan baku'}, {id:resep.botolId,jumlah:butuh.botol,per:resep.qtyBotol,label:'Kemasan'}];
-  if (resep.stickerId) bahan.push({id:resep.stickerId,jumlah:butuh.sticker,per:resep.qtySticker,label:'Label / sticker'});
-  const validasi = validQty ? validasiProduksi(produkId, qty) : null;
-  const product = cariRecord('masterItems', produkId);
-  let html = '<div class="prod-bom-label"><strong>'+ (validQty ? 'Kebutuhan untuk '+formatAngka(qty)+' unit' : 'Komposisi per 1 unit') +'</strong><span>'+escapeHtml(resep.id||'BOM')+'</span></div>';
-  html += bahan.map(function(b){
-    const master = cariRecord('masterItems', b.id);
-    const tersedia = master ? Number(master.stok || 0) : 0;
-    const kurangGabungan = validasi && validasi.kekurangan.some(k=>k.id===b.id);
-    const cukup = !!master && tersedia >= b.jumlah && !kurangGabungan;
-    const satuan = master ? ' '+escapeHtml(master.satuan) : '';
-    const persen = b.jumlah > 0 ? Math.max(0,Math.min(100,tersedia/b.jumlah*100)) : 100;
-    return '<div class="prod-material"><div class="prod-material-top"><div><span>'+escapeHtml(b.label)+'</span><strong>'
-      +escapeHtml(master ? namaLengkap(master) : b.id||'Bahan tidak tersedia')+'</strong><small>'+formatAngka(b.per)
-      +satuan+' / unit</small></div><span class="inv-badge '+(cukup?'inv-aman':'inv-habis')+'"><span></span>'
-      +(cukup?'Cukup':'Kurang')+'</span></div><div class="prod-material-numbers"><div><span>Dibutuhkan</span><strong>'
-      +formatAngka(b.jumlah)+satuan+'</strong></div><div><span>Tersedia</span><strong>'+formatAngka(tersedia)
-      +satuan+'</strong></div></div><div class="prod-progress" role="progressbar" aria-label="Kecukupan bahan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'
-      +Math.round(persen)+'"><span class="'+(cukup?'':'prod-short')+'" style="width:'+persen+'%"></span></div></div>';
-  }).join('');
-  if (validQty) {
-    html += '<div class="prod-result '+(validasi.valid?'prod-ready':'prod-blocked')+'"><strong>'+(validasi.valid
-        ?'Bahan mencukupi':'Bahan belum mencukupi')+'</strong><p>'+ (validasi.valid ? 'Estimasi stok barang jadi: '
-        +formatAngka(Number(product ? product.stok||0:0)+qty)+' unit setelah produksi.' : escapeHtml(validasi.pesan))
-      +'</p></div>';
-  } else html += '<div class="prod-result"><p>Masukkan jumlah produksi bulat positif untuk melihat kebutuhan total.</p></div>';
+  const qtyValid = Number.isInteger(qty) && qty > 0;
+  const butuh = hitungKebutuhanProduksi(resep, qtyValid ? qty : 1);
+  const validasi = qtyValid ? validasiProduksi(produkId, qty) : null;
+  let html = '<div class="prod-bom-label"><strong>' +
+    (qtyValid ? 'Kebutuhan untuk ' + formatAngka(qty) + ' ' + satuanQty : 'Komposisi per 1 ' + satuanQty) +
+    '</strong><span>' + escapeHtml(resep.id || 'BOM') + '</span></div>';
+  html += daftarBahanProduksi(resep, butuh).map(function (b) { return htmlBahanProduksi(b, validasi); }).join('');
+  if (qtyValid) {
+    html += htmlHasilProduksi(resep, cariRecord('masterItems', produkId), qty, validasi, butuh);
+  } else {
+    html += '<div class="prod-result"><p>Masukkan ' + (perakitan ? 'jumlah unit' : 'jumlah drigen') + ' bulat positif untuk melihat kebutuhan total.</p></div>';
+  }
   isiElemen('preview-produksi', html);
+}
+
+function ringkasLogProduksi(log) {
+  const drigen = Number(log.qtyDrigen || 0);
+  const unit = Number(log.qtyUnit || 0);
+  let masukan = '-';
+  if (drigen > 0) masukan = formatAngka(drigen) + ' drigen';
+  else if (unit > 0) masukan = formatAngka(unit) + ' unit';
+  const sisa = drigen > 0 ? formatAngka(log.sisaKg || 0) + ' Kg' : '-';
+  return { masukan: masukan, hasil: formatAngka(log.qtyProduksi || 0), sisa: sisa };
 }
 
 function isiRiwayatProduksi() {
   const filter = uiState.produksiRiwayat;
   const hari = tanggalHariIni();
   const query = filter.cari.trim().toLowerCase();
-  const semua = getRiwayatProduksi().filter(function(l){
-    const t = String(l.tanggal||'');
-    if (filter.periode==='hari' && t!==hari) return false;
-    if (filter.periode==='bulan' && t.slice(0,7)!==hari.slice(0,7)) return false;
+  const semua = getRiwayatProduksi().filter(function (l) {
+    const t = String(l.tanggal || '');
+    if (filter.periode === 'hari' && t !== hari) return false;
+    if (filter.periode === 'bulan' && t.slice(0, 7) !== hari.slice(0, 7)) return false;
     return !query || [namaItem(l.produkJadiId), l.produkJadiId, l.pic, t, formatTanggalIndonesia(t)].join(' ').toLowerCase().includes(query);
   });
-  const logs = semua.slice(0,50);
-  const rows = logs.map(l=>[formatTanggalIndonesia(l.tanggal),escapeHtml(namaItem(l.produkJadiId)),escapeHtml(l.qtyProduksi),formatAngka(l.totalKgTerpakai)+' Kg',escapeHtml(l.pic||'-')]);
-  const cards = logs.map(l=>'<article class="prod-log"><div><span>'+formatTanggalIndonesia(l.tanggal)+'</span><strong>'
-      +escapeHtml(namaItem(l.produkJadiId))+'</strong><small>PIC: '+escapeHtml(l.pic||'-')+'</small></div><div><strong>'
-      +escapeHtml(l.qtyProduksi)+' unit</strong><small>'+formatAngka(l.totalKgTerpakai)+' kg terpakai</small></div></article>').join('');
-  isiElemen('isi-riwayat-produksi','<p class="prod-count">Menampilkan '+logs.length+' dari '+semua.length
-      +' transaksi (maks. 50 terbaru)</p>'+(logs.length?'<div class="prod-history-desktop">'+tabelHtml([{label:'Tanggal'},
-        {label:'Produk'},{label:'Jumlah',kelas:'angka'},{label:'Cairan terpakai',kelas:'angka'},{label:'PIC'}],
-        rows,'')+'</div><div class="prod-history-mobile">'+cards+'</div>':'<div class="kosong">Tidak ada transaksi sesuai filter.</div>'));
+  const logs = semua.slice(0, 50);
+  const rows = logs.map(function (l) {
+    const r = ringkasLogProduksi(l);
+    return [formatTanggalIndonesia(l.tanggal), escapeHtml(namaItem(l.produkJadiId)), escapeHtml(r.masukan), escapeHtml(r.hasil), escapeHtml(r.sisa), escapeHtml(l.pic || '-')];
+  });
+  const cards = logs.map(function (l) {
+    const r = ringkasLogProduksi(l);
+    return '<article class="prod-log"><div><span>' + formatTanggalIndonesia(l.tanggal) + '</span><strong>' +
+      escapeHtml(namaItem(l.produkJadiId)) + '</strong><small>PIC: ' + escapeHtml(l.pic || '-') + '</small></div><div><strong>' +
+      escapeHtml(r.hasil) + ' unit</strong><small>' + escapeHtml(r.masukan) + (r.sisa !== '-' ? ', sisa ' + escapeHtml(r.sisa) : '') + '</small></div></article>';
+  }).join('');
+  const tabel = logs.length
+    ? '<div class="prod-history-desktop">' + tabelHtml([
+      { label: 'Tanggal' },
+      { label: 'Produk' },
+      { label: 'Masukan', kelas: 'angka' },
+      { label: 'Hasil', kelas: 'angka' },
+      { label: 'Sisa terbuang', kelas: 'angka' },
+      { label: 'PIC' }
+    ], rows, '') + '</div><div class="prod-history-mobile">' + cards + '</div>'
+    : '<div class="kosong">Tidak ada transaksi sesuai filter.</div>';
+  isiElemen('isi-riwayat-produksi', '<p class="prod-count">Menampilkan ' + logs.length + ' dari ' + semua.length +
+    ' transaksi (maks. 50 terbaru)</p>' + tabel);
 }
 
 function isiProduksi() {
@@ -705,13 +776,24 @@ function isiProduksi() {
 
 async function simpanFormProduksi(form) {
   const f = form.elements;
-  const input = {produkJadiId:f.produk.value, qtyProduksi:Number(f.qty.value), tanggal:f.tanggal.value, pic:f.pic.value};
-  const validasi = validasiProduksi(input.produkJadiId,input.qtyProduksi);
-  if (!validasi.valid) { await tampilkanDialog('Produksi tidak disimpan',validasi.pesan); return; }
-  const lanjut = await konfirmasi('Konfirmasi produksi',namaItem(input.produkJadiId)+' — '+formatAngka(input.qtyProduksi)+' unit. Simpan transaksi dan perbarui stok bahan serta barang jadi?', 'Simpan');
+  const produkId = f.produk.value;
+  const resep = getResepByProduk(produkId);
+  if (!resep) { await tampilkanDialog('Produksi tidak disimpan', 'Pilih produk yang akan diproduksi'); return; }
+  const perakitan = resepPerakitan(resep);
+  const qty = Number(f.qty.value);
+  const input = { produkJadiId: produkId, tanggal: f.tanggal.value, pic: f.pic.value };
+  if (perakitan) input.qtyUnit = qty;
+  else input.qtyDrigen = qty;
+  const validasi = validasiProduksi(produkId, qty);
+  if (!validasi.valid) { await tampilkanDialog('Produksi tidak disimpan', validasi.pesan); return; }
+  const butuh = hitungKebutuhanProduksi(resep, qty);
+  const ringkas = perakitan
+    ? formatAngka(qty) + ' unit dirakit'
+    : formatAngka(qty) + ' drigen menjadi ' + formatAngka(butuh.hasil) + ' botol (sisa ' + formatAngka(butuh.sisaKg) + ' Kg terbuang)';
+  const lanjut = await konfirmasi('Konfirmasi produksi', namaItem(produkId) + ': ' + ringkas + '. Simpan transaksi dan perbarui stok bahan serta barang jadi?', 'Simpan');
   if (!lanjut) return;
   const hasil = await prosesProduksi(input);
-  if (!hasil.ok) { await tampilkanDialog('Produksi tidak disimpan',hasil.pesan); return; }
+  if (!hasil.ok) { await tampilkanDialog('Produksi tidak disimpan', hasil.pesan); return; }
   f.qty.value = '';
   tampilkanToast('Produksi tersimpan', 'ok');
   isiProduksi();
@@ -757,7 +839,7 @@ function isiPenawaran() {
     { label: 'Status' }, { label: 'Aksi', kelas: 'aksi' }
   ];
   const baris = getDaftarPenawaran(uiState.penawaran).map(function (q) {
-    const aksi = [htmlTombol('Cetak', 'sph-cetak', { id: q.id }, 'tombol-kecil')];
+    const aksi = [htmlTombol('Cetak', 'sph-cetak', { id: q.id }, 'tombol-kecil'), htmlTombol('Bagikan', 'bagikan', { jenis: 'sph', id: q.id }, 'tombol-kecil')];
     if (q.status !== 'Disetujui') aksi.push(htmlTombol('Ubah', 'sph-ubah', { id: q.id }, 'tombol-kecil'));
     aksi.push(htmlTombol('Status', 'sph-status', { id: q.id }, 'tombol-kecil'));
     if (q.status === 'Disetujui') aksi.push(htmlTombol('Buat SJ', 'sph-buat-sj', { id: q.id }, 'tombol-kecil tombol-utama'));
@@ -799,6 +881,7 @@ function isiSuratJalan() {
       aksi.push(htmlTombol('Hapus', 'sj-hapus', { id: sj.id }, 'tombol-kecil tombol-bahaya'));
     } else {
       aksi.push(htmlTombol('Cetak Ulang', 'sj-cetak', { id: sj.id }, 'tombol-kecil'));
+      aksi.push(htmlTombol('Bagikan', 'bagikan', { jenis: 'sj', id: sj.id }, 'tombol-kecil'));
     }
     return [
       escapeHtml(sj.noSj || 'DRAFT'),
@@ -855,6 +938,7 @@ function lksActions(lap) {
       aksi.push(htmlTombol('Hapus', 'lks-hapus', { id: lap.id }, 'tombol-kecil tombol-bahaya'));
     } else {
       aksi.push(htmlTombol('Cetak Ulang', 'lks-cetak', { id: lap.id }, 'tombol-kecil'));
+      aksi.push(htmlTombol('Bagikan', 'bagikan', { jenis: 'lks', id: lap.id }, 'tombol-kecil'));
       if (lap.tanggalTindakLanjut) {
         aksi.push(lap.tindakLanjutSelesai
           ? htmlTombol('Batal Selesai', 'lks-selesai', { id: lap.id, selesai: '0' }, 'tombol-kecil')
@@ -969,7 +1053,9 @@ function bukaFormLaporanServis(opsi) {
         opsiSelect(STATUS_AKHIR_UNIT.map(function (x) { return { nilai: x, label: x }; }), d.statusAkhir, 'Belum ditentukan') + '</select>') +
       fieldHtml('Jadwal tindak lanjut', '<input class="input" type="date" name="tanggalTindakLanjut" value="' + escapeHtml(d.tanggalTindakLanjut || '') + '">') +
     '</div>' +
-    area('rekomendasi', d.rekomendasi, 'Rekomendasi') + '<div id="lks-readiness" aria-live="polite"></div>' +
+    area('rekomendasi', d.rekomendasi, 'Rekomendasi') +
+    fieldPenandatangan('Mengetahui (opsional)', idPenandatanganAman(d.mengetahui, true), 'Tanpa Mengetahui') +
+    '<div id="lks-readiness" aria-live="polite"></div>' +
     '<p class="info">Stok sparepart dipotong saat laporan diterbitkan. Draft tidak memotong stok.</p>' +
     kakiFormHtml('Simpan Draft') +
     '</form>';
@@ -999,7 +1085,8 @@ async function simpanFormLaporanServis(form) {
     partDipakai: kumpulkanItemForm(),
     statusAkhir: f.statusAkhir.value,
     rekomendasi: f.rekomendasi.value,
-    tanggalTindakLanjut: f.tanggalTindakLanjut.value
+    tanggalTindakLanjut: f.tanggalTindakLanjut.value,
+    mengetahui: f.penandatangan.value
   });
   if (!hasil.ok) return laporkanGagal(hasil.pesan);
   uiState.petugas = f.teknisi.value.trim() || uiState.petugas;
@@ -1025,6 +1112,7 @@ async function aksiTerbitLaporanServis(id) {
   }
   tampilkanToast('Laporan servis ' + hasil.data.noLaporan + ' diterbitkan', 'ok');
   segarkanTab();
+  bukaModalBagikan('lks', id);
 }
 
 function labelPantau(pantau) {
@@ -1446,7 +1534,10 @@ function renderBarisEditor() {
   }).join(''));
 }
 
-function htmlTotalPenawaran(total) {
+function htmlTotalPenawaran(total, kenaPpn) {
+  if (kenaPpn === false) {
+    return '<div class="total-baris total-grand"><span>Total (tanpa PPN)</span><strong>' + formatRupiah(total.grandTotal) + '</strong></div>';
+  }
   return '<div class="total-baris"><span>Subtotal</span><strong>' + formatRupiah(total.subtotal) + '</strong></div>' +
     '<div class="total-baris"><span>PPN 11%</span><strong>' + formatRupiah(total.ppn11) + '</strong></div>' +
     '<div class="total-baris total-grand"><span>Grand Total</span><strong>' + formatRupiah(total.grandTotal) + '</strong></div>';
@@ -1471,8 +1562,10 @@ function perbaruiRingkasanForm() {
       if (node) node.textContent = formatRupiah(jumlah);
       if (item.itemId) valid.push({ qty: Number(item.qty) || 0, harga: Number(item.harga) || 0 });
     });
-    isiElemen('total-sph', htmlTotalPenawaran(hitungTotalPenawaran(valid)));
-    const form = document.querySelector('form[data-form="sph"]');
+    const formSph = document.querySelector('form[data-form="sph"]');
+    const kenaPpn = !formSph || !formSph.elements.kenaPpn || formSph.elements.kenaPpn.checked;
+    isiElemen('total-sph', htmlTotalPenawaran(hitungTotalPenawaran(valid, kenaPpn), kenaPpn));
+    const form = formSph;
     const tanggal = form ? form.elements.tanggal.value : '';
     const keluaran = elById('berlaku-sph');
     if (keluaran) keluaran.textContent = tanggal ? formatTanggalIndonesia(hitungTanggalBerlaku(tanggal)) : '-';
@@ -1551,6 +1644,8 @@ function bukaFormPenawaran(id) {
     docCustomerSearch(q ? q.klien : '') +
     fieldHtml('PIC klien', '<input class="input" type="text" name="pic" value="' + escapeHtml(q ? q.pic : '') + '">') +
     fieldHtml('Alamat klien', '<textarea class="input" name="alamat" rows="2">' + escapeHtml(q ? q.alamat : '') + '</textarea>') +
+    fieldPenandatangan('Penandatangan', idPenandatanganAman(q ? q.penandatangan : '')) +
+    '<label class="cek"><input type="checkbox" name="kenaPpn"' + (penawaranKenaPpn(q) ? ' checked' : '') + '> Kenakan PPN 11%</label>' +
     '<h3 class="doc-form-section">2 · Daftar barang</h3><div id="editor-baris"></div>' +
     htmlTombol('+ Tambah Barang', 'tambah-baris', null, 'doc-add') +
     '<div class="total-panel" id="total-sph"></div>' +
@@ -1571,12 +1666,15 @@ async function simpanFormPenawaran(form) {
     klien: klien,
     pic: f.pic.value,
     alamat: f.alamat.value,
+    penandatangan: f.penandatangan.value,
+    kenaPpn: f.kenaPpn.checked,
     items: kumpulkanItemForm()
   });
   if (!hasil.ok) return laporkanGagal(hasil.pesan);
   tutupModal();
   tampilkanToast('Penawaran ' + hasil.data.noSph + ' tersimpan', 'ok');
   segarkanTab();
+  bukaModalBagikan('sph', hasil.data.id);
 }
 
 function bukaModalStatusPenawaran(id) {
@@ -1628,6 +1726,7 @@ function bukaFormSuratJalan(opsi) {
     '</div>' +
     docCustomerSearch(data.klien || '') +
     fieldHtml('Alamat pengiriman', '<textarea class="input" name="alamat" rows="2">' + escapeHtml(data.alamat || '') + '</textarea>') +
+    fieldPenandatangan('Dibuat oleh (penandatangan)', idPenandatanganAman(data.penandatangan)) +
     '<h3 class="doc-form-section">2 · Daftar barang</h3><div id="editor-baris"></div>' +
     htmlTombol('+ Tambah Barang', 'tambah-baris', null, 'doc-add') +
     '<div id="doc-sj-summary" class="doc-sj-summary"></div><div id="peringatan-stok-sj"></div>' +
@@ -1654,6 +1753,7 @@ function tarikDariPenawaran(noSph) {
   form.elements.refSph.value = d.refSph;
   aturCustomerForm(form, d.klien);
   form.elements.alamat.value = d.alamat;
+  form.elements.penandatangan.value = idPenandatanganAman(d.penandatangan);
   modalState.items = d.items.map(function (i) { return { itemId: i.itemId, qty: i.qty, sn: '' }; });
   renderBarisEditor();
   perbaruiRingkasanForm();
@@ -1670,6 +1770,7 @@ async function simpanFormSuratJalan(form) {
     klien: klien,
     alamat: f.alamat.value,
     kurirTeknisi: f.kurirTeknisi.value,
+    penandatangan: f.penandatangan.value,
     items: kumpulkanItemForm()
   });
   if (!hasil.ok) return laporkanGagal(hasil.pesan);
@@ -1694,6 +1795,72 @@ async function aksiTerbitSuratJalan(id) {
   }
   tampilkanToast('Surat Jalan ' + hasil.data.noSj + ' diterbitkan', 'ok');
   segarkanTab();
+  bukaModalBagikan('sj', id);
+}
+
+function aturSkalaPratinjau() {
+  const kertas = document.querySelector('.bagikan-kertas');
+  const bingkai = document.querySelector('.bagikan-bingkai');
+  if (!kertas || !bingkai) return;
+  const skala = Math.min(1, kertas.clientWidth / LEBAR_HALAMAN_PX);
+  bingkai.style.width = LEBAR_HALAMAN_PX + 'px';
+  bingkai.style.height = TINGGI_HALAMAN_PX + 'px';
+  bingkai.style.transformOrigin = 'top left';
+  bingkai.style.transform = 'scale(' + skala + ')';
+  kertas.querySelector('.bagikan-skala').style.height = Math.round(TINGGI_HALAMAN_PX * skala) + 'px';
+}
+
+async function bukaModalBagikan(jenis, id) {
+  const hasil = getDokumenBagikan(jenis, id);
+  if (!hasil.ok) return laporkanGagal(hasil.pesan);
+  const dok = hasil.data;
+  let halaman;
+  try {
+    halaman = await buatHalamanPratinjau(dok);
+  } catch (err) {
+    return laporkanGagal(err.message);
+  }
+  const html = '<div class="bagikan-kertas"><div class="bagikan-skala">' +
+      '<iframe class="bagikan-bingkai" title="Pratinjau ' + escapeHtml(dok.judul) + '" srcdoc="' + escapeHtml(halaman) + '"></iframe>' +
+    '</div></div>' +
+    '<p class="info bagikan-info"><strong>' + escapeHtml(dok.nomor) + '</strong>' + (dok.klien ? ' untuk ' + escapeHtml(dok.klien) : '') + '</p>' +
+    '<p class="info" id="bagikan-status" aria-live="polite">Menyiapkan PDF...</p>' +
+    '<div class="bagikan-aksi">' +
+      htmlTombol('WhatsApp', 'bagikan-wa', null, 'tombol-bagikan tombol-wa') +
+      htmlTombol('Pratinjau', 'bagikan-pratinjau', null, 'tombol-bagikan') +
+      htmlTombol('Email', 'bagikan-email', null, 'tombol-bagikan tombol-email') +
+    '</div>' +
+    '<div class="modal-kaki">' + htmlTombol('Tutup', 'tutup-modal') + '</div>';
+  bukaModal(dok.judul + ' Diterbitkan', html, { jenis: 'bagikan', dok: dok }, 'besar');
+  aturSkalaPratinjau();
+  const tombol = document.querySelectorAll('.bagikan-aksi button');
+  tombol.forEach(function (b) { b.disabled = true; });
+  const status = elById('bagikan-status');
+  try {
+    await siapkanPdfDokumen(dok);
+    if (!modalState || modalState.dok !== dok) return;
+    tombol.forEach(function (b) { b.disabled = false; });
+    if (status) status.textContent = 'PDF siap: ' + dok.namaFile;
+  } catch (err) {
+    if (!modalState || modalState.dok !== dok) return;
+    if (status) status.textContent = 'PDF gagal dibuat: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui');
+  }
+}
+
+async function jalankanBagikan(saluran) {
+  if (!modalState || modalState.jenis !== 'bagikan') return;
+  const hasil = await bagikanDokumen(modalState.dok, saluran);
+  if (hasil.pesan) tampilkanToast(hasil.pesan, hasil.ok ? 'ok' : 'error');
+}
+
+function bukaPratinjauPdf() {
+  if (!modalState || modalState.jenis !== 'bagikan') return;
+  const file = getPdfSiap(modalState.dok);
+  if (!file) return tampilkanToast('PDF masih disiapkan, tunggu sebentar lalu coba lagi', 'error');
+  const url = URL.createObjectURL(file);
+  const jendela = window.open(url, '_blank');
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  if (!jendela) tampilkanToast('Jendela pratinjau diblokir browser. Izinkan pop-up lalu coba lagi.', 'error');
 }
 
 async function aksiHapus(konfirmasiJudul, pesan, jalankan, sesudah) {
@@ -1844,6 +2011,10 @@ const AKSI = {
   },
   'doc-status': function(el) { const j=el.dataset.jenis; const st=j==='sph'?uiState.penawaran:uiState.suratJalan; st.status=el.dataset.status; const sel=document.querySelector('[data-filter="'+j+'-status"]'); if(sel)sel.value=st.status;segarkanTab(); },
   'doc-reset': function(el) { const j=el.dataset.jenis; const st=j==='sph'?uiState.penawaran:uiState.suratJalan; st.status='';st.cari=''; document.querySelector('[data-filter="'+j+'-status"]').value='';document.querySelector('[data-filter="'+j+'-cari"]').value='';segarkanTab(); },
+  bagikan: function (el) { return bukaModalBagikan(el.dataset.jenis, el.dataset.id); },
+  'bagikan-wa': function () { return jalankanBagikan('wa'); },
+  'bagikan-email': function () { return jalankanBagikan('email'); },
+  'bagikan-pratinjau': function () { bukaPratinjauPdf(); },
   'sph-baru': function () { bukaFormPenawaran(null); },
   'sph-ubah': function (el) { bukaFormPenawaran(el.dataset.id); },
   'sph-status': function (el) { bukaModalStatusPenawaran(el.dataset.id); },
@@ -1904,6 +2075,11 @@ const AKSI = {
     tampilkanToast(hasil.pesan, 'ok');
     segarkanTab();
     bukaDetailCustomer(el.dataset.id);
+  },
+  'hapus-barang': function (el) {
+    const item = cariRecord('masterItems', el.dataset.id);
+    if (!item) return;
+    return aksiHapus('Hapus Barang', 'Hapus barang ' + item.kode + ' - ' + namaLengkap(item) + ' dari daftar stok?\nDokumen lama tetap bisa dicetak.', function () { return hapusBarang(item.id); }, tutupModal);
   },
   'customer-hapus': function (el) {
     const c = cariRecord('customers', el.dataset.id);
@@ -2004,7 +2180,7 @@ function tanganiPerubahan(e) {
     if (t.name === "qty" || t.name === "produk") isiPreviewProduksi();
     return;
   }
-  if (t.closest('form[data-form="sph"]') && t.name === 'tanggal') {
+  if (t.closest('form[data-form="sph"]') && (t.name === 'tanggal' || t.name === 'kenaPpn')) {
     perbaruiRingkasanForm();
     return;
   }

@@ -2860,3 +2860,62 @@ textarea.input {
     background: #e8f5e9;
   }
 }
+
+.bagikan-kertas {
+  width: 100%;
+  overflow: hidden;
+  background: #d9dde3;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+}
+.bagikan-skala {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.bagikan-bingkai {
+  display: block;
+  border: 0;
+  background: #fff;
+}
+.bagikan-info {
+  margin: 12px 0 8px;
+  word-break: break-word;
+}
+.bagikan-info + .info {
+  margin-top: 0;
+}
+.bagikan-aksi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.tombol-bagikan {
+  width: 100%;
+  min-width: 0;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.tombol-wa,
+.tombol-wa:hover {
+  color: #fff;
+  background: #1f8a4c;
+  border-color: #1f8a4c;
+}
+.tombol-wa:hover {
+  background: #197040;
+}
+.tombol-email,
+.tombol-email:hover {
+  color: #fff;
+  background: var(--warna-aksen);
+  border-color: var(--warna-aksen);
+}
+.tombol-email:hover {
+  background: var(--warna-utama);
+}
+.tombol-bagikan:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

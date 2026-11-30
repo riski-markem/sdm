@@ -62,6 +62,7 @@ function buatDraftDariPenawaran(noSph) {
       klien: sph.klien,
       alamat: sph.alamat || '',
       kurirTeknisi: '',
+      penandatangan: idPenandatanganAman(sph.penandatangan),
       items: sph.items.map(function (item) {
         return buatItemSuratJalan(item.itemId, item.qty, '') || {
           itemId: item.itemId,
@@ -93,6 +94,7 @@ async function simpanSuratJalan(data) {
     klien: String(data.klien).trim(),
     alamat: (data.alamat || '').trim(),
     kurirTeknisi: (data.kurirTeknisi || '').trim(),
+    penandatangan: idPenandatanganAman(data.penandatangan || (lama && lama.penandatangan)),
     items: data.items.map(function (item) {
       return buatItemSuratJalan(item.itemId, item.qty, item.sn);
     }),
@@ -195,6 +197,7 @@ function getDaftarSuratJalan(filter) {
 
 function renderLembarSuratJalan(sj) {
   const p = PROFIL_PERUSAHAAN;
+  const idPenanda = idPenandatanganAman(sj.penandatangan);
   const baris = sj.items.map(function (item, idx) {
     return '<tr>' +
       '<td class="kolom-no">' + (idx + 1) + '</td>' +
@@ -236,8 +239,8 @@ function renderLembarSuratJalan(sj) {
       '<th class="kolom-no">No</th><th>Nama Barang</th><th>Qty</th><th>Satuan</th>' +
     '</tr></thead><tbody>' + baris + '</tbody></table>' +
     '<div class="blok-ttd blok-ttd-tiga">' +
-      '<div class="ttd-kolom"><div>Dibuat oleh,</div><div class="ttd-ruang"></div>' +
-        '<div class="ttd-nama">(.....................)</div></div>' +
+      '<div class="ttd-kolom"><div>Dibuat oleh,</div><div class="ttd-ruang">' + htmlGambarTtd(idPenanda) + '</div>' +
+        '<div class="ttd-nama">' + escapeHtml(namaPenandatangan(idPenanda)) + '</div></div>' +
       '<div class="ttd-kolom"><div>Pengirim,</div><div class="ttd-ruang"></div>' +
         '<div class="ttd-nama">(.....................)</div></div>' +
       '<div class="ttd-kolom"><div>Penerima,</div><div class="ttd-ruang"></div>' +

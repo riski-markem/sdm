@@ -89,6 +89,9 @@ async function simpanLaporanServis(data) {
 
   const customer = cariRecord('customers', data.customerId);
   const alamat = String(data.alamat === undefined ? '' : data.alamat).trim();
+  const mengetahui = data.mengetahui === undefined
+    ? idPenandatanganAman(lama && lama.mengetahui, true)
+    : idPenandatanganAman(data.mengetahui, true);
 
   const record = {
     id: lama ? lama.id : undefined,
@@ -115,6 +118,7 @@ async function simpanLaporanServis(data) {
     rekomendasi: String(data.rekomendasi || '').trim(),
     tanggalTindakLanjut: String(data.tanggalTindakLanjut || '').trim(),
     tindakLanjutSelesai: false,
+    mengetahui: mengetahui,
     status: 'Draft'
   };
 
@@ -274,6 +278,12 @@ function renderLembarLaporanServis(lap) {
       '</tr></thead><tbody>' + baris + '</tbody></table>'
     : '<p class="keterangan">Tidak ada sparepart yang dipakai.</p>';
 
+  const idMengetahui = idPenandatanganAman(lap.mengetahui, true);
+  const kolomMengetahui = idMengetahui
+    ? '<div class="ttd-kolom"><div>Mengetahui,</div><div class="ttd-ruang">' + htmlGambarTtd(idMengetahui) + '</div>' +
+        '<div class="ttd-nama">' + escapeHtml(namaPenandatangan(idMengetahui)) + '</div><div>' + escapeHtml(p.nama) + '</div></div>'
+    : '';
+
   const tindakLanjut = lap.tanggalTindakLanjut
     ? '<tr><td class="kolom-label">Jadwal tindak lanjut</td><td>' + formatTanggalIndonesia(lap.tanggalTindakLanjut) + '</td></tr>'
     : '';
@@ -311,9 +321,10 @@ function renderLembarLaporanServis(lap) {
     '</tbody></table>' +
     '<h3 class="keterangan">Sparepart / barang yang dipakai</h3>' +
     tabelPart +
-    '<div class="blok-ttd">' +
+    '<div class="blok-ttd' + (idMengetahui ? ' blok-ttd-tiga' : '') + '">' +
       '<div class="ttd-kolom"><div>Teknisi,</div><div class="ttd-ruang"></div>' +
         '<div class="ttd-nama">' + escapeHtml(lap.teknisi) + '</div><div>Teknisi</div></div>' +
+      kolomMengetahui +
     '</div>' +
   '</div>';
 }

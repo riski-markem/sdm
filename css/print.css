@@ -205,7 +205,19 @@
   }
 
   .ttd-ruang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 70px;
+  }
+
+  .ttd-gambar {
+    display: block;
+    max-width: 140px;
+    max-height: 66px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
   }
 
   .ttd-nama {
@@ -214,6 +226,14 @@
     font-weight: 700;
     border-top: 1px solid #000;
     padding-top: 2px;
+  }
+
+  .lembar-sph .ttd-nama {
+    border-top: 0;
+    padding-top: 0;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+    margin-bottom: 3px;
   }
 
   .tabel-cetak .kolom-label {

@@ -1,4 +1,4 @@
-const VERSI_CACHE = 'sdm-operasional-v7-ikon';
+const VERSI_CACHE = 'sdm-operasional-v7-4';
 const HOST_SDK = 'www.gstatic.com';
 
 const FILE_INTI = [
@@ -14,8 +14,11 @@ const FILE_INTI = [
   './js/surat-jalan.js',
   './js/customer.js',
   './js/servis.js',
+  './js/bagikan.js',
   './js/app.js',
   './assets/logo-cv.png',
+  './assets/ttd-yudi.png',
+  './assets/ttd-andi.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

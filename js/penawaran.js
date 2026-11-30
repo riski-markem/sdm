@@ -64,11 +64,15 @@ function formatNomorSph(urut, tanggalIso) {
   return formatNomorUrut(urut, 3) + '/SPH-CV/' + bulanRomawi(tanggal.getMonth() + 1) + '/' + tanggal.getFullYear();
 }
 
-function hitungTotalPenawaran(items) {
+function penawaranKenaPpn(q) {
+  return !q || q.kenaPpn !== false;
+}
+
+function hitungTotalPenawaran(items, kenaPpn) {
   const subtotal = items.reduce(function (total, item) {
     return total + Math.round(Number(item.qty) * Number(item.harga));
   }, 0);
-  const ppn11 = Math.round(subtotal * PPN_RATE);
+  const ppn11 = kenaPpn === false ? 0 : Math.round(subtotal * PPN_RATE);
   return { subtotal: subtotal, ppn11: ppn11, grandTotal: subtotal + ppn11 };
 }
 
@@ -124,7 +128,11 @@ async function simpanPenawaran(data) {
   const items = data.items.map(function (item) {
     return buatItemPenawaran(item.itemId, item.qty, item.harga);
   });
-  const total = hitungTotalPenawaran(items);
+  const kenaPpn = data.kenaPpn === undefined || data.kenaPpn === null
+    ? penawaranKenaPpn(lama)
+    : data.kenaPpn !== false;
+  const total = hitungTotalPenawaran(items, kenaPpn);
+  const penandatangan = idPenandatanganAman(data.penandatangan || (lama && lama.penandatangan));
 
   let noSph = lama ? lama.noSph : null;
   if (!noSph) {
@@ -142,6 +150,8 @@ async function simpanPenawaran(data) {
     pic: (data.pic || '').trim(),
     alamat: (data.alamat || '').trim(),
     items: items,
+    kenaPpn: kenaPpn,
+    penandatangan: penandatangan,
     subtotal: total.subtotal,
     ppn11: total.ppn11,
     grandTotal: total.grandTotal,
@@ -218,7 +228,14 @@ function renderLembarPenawaran(q) {
       '</tr>';
   }).join('');
 
+  const barisTotal = penawaranKenaPpn(q)
+    ? '<tr><td colspan="5" class="label-total">Subtotal</td><td class="kolom-uang">' + formatRupiah(q.subtotal) + '</td></tr>' +
+      '<tr><td colspan="5" class="label-total">PPN 11%</td><td class="kolom-uang">' + formatRupiah(q.ppn11) + '</td></tr>' +
+      '<tr class="baris-grand"><td colspan="5" class="label-total">Grand Total</td><td class="kolom-uang">' + formatRupiah(q.grandTotal) + '</td></tr>'
+    : '<tr class="baris-grand"><td colspan="5" class="label-total">Total</td><td class="kolom-uang">' + formatRupiah(q.subtotal) + '</td></tr>';
+
   const alamatKlien = escapeHtml(q.alamat).replace(/\n/g, '<br>');
+  const idPenanda = idPenandatanganAman(q.penandatangan);
   const picKlien = q.pic ? '<div>Up. ' + escapeHtml(q.pic) + '</div>' : '';
 
   return '<div class="lembar-cetak lembar-sph">' +
@@ -246,17 +263,13 @@ function renderLembarPenawaran(q) {
       '<th class="kolom-no">No</th><th>Deskripsi Barang</th><th>Qty</th><th>Satuan</th>' +
       '<th>Harga Satuan</th><th>Jumlah</th>' +
     '</tr></thead><tbody>' + baris + '</tbody>' +
-    '<tfoot>' +
-      '<tr><td colspan="5" class="label-total">Subtotal</td><td class="kolom-uang">' + formatRupiah(q.subtotal) + '</td></tr>' +
-      '<tr><td colspan="5" class="label-total">PPN 11%</td><td class="kolom-uang">' + formatRupiah(q.ppn11) + '</td></tr>' +
-      '<tr class="baris-grand"><td colspan="5" class="label-total">Grand Total</td><td class="kolom-uang">' + formatRupiah(q.grandTotal) + '</td></tr>' +
-    '</tfoot></table>' +
+    '<tfoot>' + barisTotal + '</tfoot></table>' +
     '<p class="keterangan">Penawaran ini berlaku ' + MASA_BERLAKU_HARI + ' hari sejak tanggal terbit, yaitu sampai dengan ' +
       formatTanggalIndonesia(q.berlakuSampai) + '.</p>' +
     '<p>Demikian penawaran ini kami sampaikan. Atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>' +
     '<div class="blok-ttd">' +
-      '<div class="ttd-kolom"><div>Hormat kami,</div><div class="ttd-ruang"></div>' +
-        '<div class="ttd-nama">' + escapeHtml(p.sales) + '</div><div>' + escapeHtml(p.nama) + '</div></div>' +
+      '<div class="ttd-kolom"><div>Hormat kami,</div><div class="ttd-ruang">' + htmlGambarTtd(idPenanda) + '</div>' +
+        '<div class="ttd-nama">' + escapeHtml(namaPenandatangan(idPenanda)) + '</div><div>' + escapeHtml(p.nama) + '</div></div>' +
     '</div>' +
   '</div>';
 }

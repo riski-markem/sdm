@@ -22,6 +22,10 @@ function getResepByProduk(produkJadiId) {
   return dataApp.bomRecipes.find(function (r) { return r.produkJadiId === produkJadiId; }) || null;
 }
 
+function resepPerakitan(resep) {
+  return !!resep && resep.jenis === 'perakitan';
+}
+
 function getDaftarProdukRepacking() {
   return dataApp.bomRecipes
     .map(function (resep) {
@@ -31,21 +35,57 @@ function getDaftarProdukRepacking() {
     .filter(Boolean);
 }
 
-function hitungKebutuhanProduksi(resep, qtyProduksi) {
+function hitungHasilPerDrigen(resep) {
+  if (!resep || !(resep.takaranKg > 0)) return 0;
+  return Math.floor(BERAT_DRIGEN_KG / resep.takaranKg + 1e-9);
+}
+
+function hitungSisaPerDrigen(resep) {
+  const hasil = hitungHasilPerDrigen(resep);
+  return Math.max(0, bulatkan3(BERAT_DRIGEN_KG - hasil * resep.takaranKg));
+}
+
+function hitungKebutuhanPerakitan(resep, qtyUnit) {
+  const komponen = (resep.komponen || []).map(function (k) {
+    return { itemId: k.itemId, qty: bulatkan3(k.qty * qtyUnit) };
+  });
   return {
-    bulkKg: bulatkan3(resep.takaranKg * qtyProduksi),
-    botol: resep.qtyBotol * qtyProduksi,
-    sticker: resep.stickerId ? resep.qtySticker * qtyProduksi : 0
+    jenis: 'perakitan',
+    unit: qtyUnit,
+    hasil: qtyUnit,
+    komponen: komponen
   };
 }
 
-function susunPerubahanStokProduksi(resep, qtyProduksi) {
-  const kebutuhan = hitungKebutuhanProduksi(resep, qtyProduksi);
+function hitungKebutuhanProduksi(resep, qtyDrigen) {
+  if (resepPerakitan(resep)) return hitungKebutuhanPerakitan(resep, qtyDrigen);
+  const hasilPerDrigen = hitungHasilPerDrigen(resep);
+  const hasil = hasilPerDrigen * qtyDrigen;
+  return {
+    jenis: 'cairan',
+    drigen: qtyDrigen,
+    bulkKg: bulatkan3(BERAT_DRIGEN_KG * qtyDrigen),
+    hasil: hasil,
+    botol: resep.qtyBotol * hasil,
+    sticker: resep.stickerId ? resep.qtySticker * hasil : 0,
+    sisaKg: bulatkan3(hitungSisaPerDrigen(resep) * qtyDrigen)
+  };
+}
+
+function susunPerubahanStokProduksi(resep, qtyDrigen) {
+  const kebutuhan = hitungKebutuhanProduksi(resep, qtyDrigen);
   const perubahan = {};
+  if (resepPerakitan(resep)) {
+    kebutuhan.komponen.forEach(function (k) {
+      tambahPerubahan(perubahan, k.itemId, -k.qty);
+    });
+    tambahPerubahan(perubahan, resep.produkJadiId, kebutuhan.hasil);
+    return perubahan;
+  }
   tambahPerubahan(perubahan, resep.bulkId, -kebutuhan.bulkKg);
   tambahPerubahan(perubahan, resep.botolId, -kebutuhan.botol);
   tambahPerubahan(perubahan, resep.stickerId, -kebutuhan.sticker);
-  tambahPerubahan(perubahan, resep.produkJadiId, qtyProduksi);
+  tambahPerubahan(perubahan, resep.produkJadiId, kebutuhan.hasil);
   return perubahan;
 }
 
@@ -79,16 +119,26 @@ function formatPesanKekurangan(kekurangan) {
 function hitungMaksProduksi(produkJadiId) {
   const resep = getResepByProduk(produkJadiId);
   if (!resep) return 0;
+  if (resepPerakitan(resep)) {
+    const batasKomponen = (resep.komponen || []).map(function (k) {
+      const item = cariRecord('masterItems', k.itemId);
+      if (!item || !(k.qty > 0)) return 0;
+      return Math.floor(Number(item.stok || 0) / k.qty + 1e-9);
+    });
+    return batasKomponen.length ? Math.max(0, Math.min.apply(null, batasKomponen)) : 0;
+  }
+  const hasilPerDrigen = hitungHasilPerDrigen(resep);
+  if (hasilPerDrigen < 1) return 0;
   const bulk = cariRecord('masterItems', resep.bulkId);
   const botol = cariRecord('masterItems', resep.botolId);
   if (!bulk || !botol) return 0;
   const batas = [
-    Math.floor(Number(bulk.stok || 0) / resep.takaranKg + 1e-9),
-    Math.floor(Number(botol.stok || 0) / resep.qtyBotol)
+    Math.floor(Number(bulk.stok || 0) / BERAT_DRIGEN_KG + 1e-9),
+    Math.floor(Number(botol.stok || 0) / (hasilPerDrigen * resep.qtyBotol))
   ];
   if (resep.stickerId && resep.qtySticker > 0) {
     const sticker = cariRecord('masterItems', resep.stickerId);
-    batas.push(sticker ? Math.floor(Number(sticker.stok || 0) / resep.qtySticker) : 0);
+    batas.push(sticker ? Math.floor(Number(sticker.stok || 0) / (hasilPerDrigen * resep.qtySticker)) : 0);
   }
   return Math.max(0, Math.min.apply(null, batas));
 }
@@ -98,9 +148,20 @@ function validasiProduksi(produkJadiId, qtyProduksi) {
   if (!resep) {
     return { valid: false, pesan: 'Resep produksi untuk produk ini belum tersedia', kekurangan: [] };
   }
+  const perakitan = resepPerakitan(resep);
   const qty = Number(qtyProduksi);
   if (!Number.isInteger(qty) || qty <= 0) {
-    return { valid: false, pesan: 'Jumlah produksi harus bilangan bulat lebih dari 0', kekurangan: [] };
+    return {
+      valid: false,
+      pesan: perakitan ? 'Jumlah unit harus bilangan bulat lebih dari 0' : 'Jumlah drigen harus bilangan bulat lebih dari 0',
+      kekurangan: []
+    };
+  }
+  if (perakitan && !(resep.komponen && resep.komponen.length)) {
+    return { valid: false, pesan: 'Resep perakitan belum memiliki komponen', kekurangan: [] };
+  }
+  if (!perakitan && hitungHasilPerDrigen(resep) < 1) {
+    return { valid: false, pesan: 'Takaran resep melebihi isi satu drigen', kekurangan: [] };
   }
   const kekurangan = periksaKecukupanStok(susunPerubahanStokProduksi(resep, qty));
   if (kekurangan.length) {
@@ -113,24 +174,38 @@ function validasiProduksi(produkJadiId, qtyProduksi) {
   return { valid: true, pesan: '', kekurangan: [] };
 }
 
+function ambilQtyInputProduksi(resep, input) {
+  if (resepPerakitan(resep)) {
+    return input.qtyUnit !== undefined ? input.qtyUnit : input.qty;
+  }
+  return input.qtyDrigen !== undefined ? input.qtyDrigen : input.qty;
+}
+
 async function prosesProduksi(input) {
   const resep = getResepByProduk(input.produkJadiId);
-  if (!resep) {
-    return { ok: false, pesan: 'Resep produksi untuk produk ini belum tersedia', kekurangan: [] };
+  const qtyInput = resep ? ambilQtyInputProduksi(resep, input) : 0;
+  const validasi = validasiProduksi(input.produkJadiId, qtyInput);
+  if (!validasi.valid) {
+    return { ok: false, pesan: validasi.pesan, kekurangan: validasi.kekurangan };
   }
-  const qty = Number(input.qtyProduksi);
-  if (!Number.isInteger(qty) || qty <= 0) {
-    return { ok: false, pesan: 'Jumlah produksi harus bilangan bulat lebih dari 0', kekurangan: [] };
-  }
+  const qty = Number(qtyInput);
+  const kebutuhan = hitungKebutuhanProduksi(resep, qty);
   const perubahan = susunPerubahanStokProduksi(resep, qty);
   const log = {
     id: buatId('productionLogs'),
     tanggal: input.tanggal || tanggalHariIni(),
     produkJadiId: resep.produkJadiId,
-    qtyProduksi: qty,
-    totalKgTerpakai: hitungKebutuhanProduksi(resep, qty).bulkKg,
+    jenis: kebutuhan.jenis,
+    qtyProduksi: kebutuhan.hasil,
     pic: (input.pic || '').trim()
   };
+  if (kebutuhan.jenis === 'cairan') {
+    log.qtyDrigen = qty;
+    log.totalKgTerpakai = kebutuhan.bulkKg;
+    log.sisaKg = kebutuhan.sisaKg;
+  } else {
+    log.qtyUnit = qty;
+  }
   const tulisan = {};
   tulisan['productionLogs/' + log.id] = log;
   const hasil = await jalankanTransaksiStok(perubahan, tulisan);
@@ -175,6 +250,42 @@ async function setStokAwalItem(itemId, jumlah) {
   const selisih = bulatkan3(target - Number(item.stok || 0));
   if (selisih === 0) return { ok: true, pesan: 'Stok tidak berubah', kekurangan: [] };
   return ubahStokManual(itemId, selisih);
+}
+
+function getAlasanBarangTidakBisaDihapus(itemId) {
+  const dalamResep = dataApp.bomRecipes.some(function (r) {
+    if (r.produkJadiId === itemId || r.bulkId === itemId || r.botolId === itemId || r.stickerId === itemId) return true;
+    return (r.komponen || []).some(function (k) { return k.itemId === itemId; });
+  });
+  if (dalamResep) return 'Barang dipakai di resep produksi';
+  const adaItem = function (daftar) {
+    return (daftar || []).some(function (i) { return i.itemId === itemId; });
+  };
+  if (dataApp.deliveryOrders.some(function (sj) { return sj.status === 'Draft' && adaItem(sj.items); })) {
+    return 'Barang dipakai di Surat Jalan berstatus Draft';
+  }
+  if (dataApp.quotations.some(function (q) {
+    return (q.status === 'Draft' || q.status === 'Terkirim') && adaItem(q.items);
+  })) {
+    return 'Barang dipakai di Penawaran berstatus Draft atau Terkirim';
+  }
+  if (dataApp.serviceReports.some(function (lap) { return lap.status === 'Draft' && adaItem(lap.partDipakai); })) {
+    return 'Barang dipakai di Laporan Servis berstatus Draft';
+  }
+  return '';
+}
+
+async function hapusBarang(itemId) {
+  const item = cariRecord('masterItems', itemId);
+  if (!item) return { ok: false, pesan: 'Barang tidak ditemukan' };
+  const alasan = getAlasanBarangTidakBisaDihapus(itemId);
+  if (alasan) return { ok: false, pesan: alasan };
+  try {
+    await hapusRecord('masterItems', itemId);
+    return { ok: true, pesan: 'Barang dihapus' };
+  } catch (err) {
+    return { ok: false, pesan: 'Gagal menghapus barang: ' + err.message };
+  }
 }
 
 function getStokMenipis() {
