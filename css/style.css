@@ -2919,3 +2919,168 @@ textarea.input {
   opacity: 0.55;
   cursor: not-allowed;
 }
+@media screen {
+  .inv-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .inv-metrics .kartu-angka {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 96px;
+    padding: 14px;
+  }
+  .inv-metrics .kartu-angka .label {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    font-size: .8rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .inv-metrics .kpi-icon {
+    grid-column: 2;
+    grid-row: 1;
+    width: 26px;
+    height: 26px;
+  }
+  .inv-metrics .kpi-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .inv-metrics .kartu-angka .angka {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .inv-toolbar {
+    padding: 12px;
+    border: 1px solid var(--warna-garis);
+    border-radius: var(--radius);
+    background: var(--warna-kartu);
+  }
+  .inv-toolbar .input,
+  .inv-toolbar .tombol {
+    min-width: 0;
+    min-height: 44px;
+  }
+  .inv-toolbar .tombol {
+    white-space: normal;
+  }
+  #isi-invoice .doc-card .badge {
+    flex-shrink: 0;
+    max-width: 49%;
+    white-space: normal;
+    text-align: center;
+  }
+  #isi-invoice .doc-card-value strong,
+  #crm-invoice .detail-item,
+  #crm-invoice .crm-entry-body {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  #isi-invoice .doc-desktop .tabel-bungkus {
+    overflow-x: auto;
+  }
+  #isi-invoice .doc-desktop .tabel td:nth-child(5) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .inv-form .inv-item .output {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .inv-form .inv-item .input[readonly],
+  .inv-form textarea[readonly] {
+    background: var(--warna-latar);
+    color: var(--warna-teks-redup);
+  }
+  .inv-form [data-aksi="inv-tambah-baris"] {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 12px;
+    border-style: dashed;
+    border-color: var(--warna-aksen);
+    color: var(--warna-utama);
+  }
+  .inv-form #total-invoice {
+    width: 100%;
+    max-width: 420px;
+    font-variant-numeric: tabular-nums;
+  }
+  .inv-form .total-baris > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .inv-form .total-baris > :last-child {
+    text-align: right;
+  }
+  #crm-invoice > .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #crm-invoice > .detail-grid > .detail-item {
+    background: #f3f6fa;
+    border: 1px solid var(--warna-garis);
+    border-radius: 9px;
+    padding: 10px;
+  }
+}
+@media screen and (min-width: 1024px) {
+  .inv-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media screen and (max-width: 767px) {
+  .subnav:has(> [data-sub="invoice"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .inv-metrics .kartu-angka {
+    padding: 10px;
+  }
+  .inv-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .inv-toolbar select {
+    grid-column: auto;
+    width: 100%;
+  }
+  .inv-toolbar .cek,
+  .inv-toolbar [data-aksi="inv-reset"] {
+    grid-column: 1 / -1;
+  }
+  .inv-form #total-invoice {
+    max-width: 100%;
+  }
+}
+@media screen and (max-width: 359px) {
+  .subnav:has(> [data-sub="invoice"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .inv-metrics .kartu-angka .label {
+    grid-column: 1 / -1;
+  }
+  .inv-metrics .kpi-icon {
+    display: none;
+  }
+  .inv-toolbar select {
+    grid-column: 1 / -1;
+  }
+  #isi-invoice .doc-card-head {
+    flex-wrap: wrap;
+  }
+  #isi-invoice .doc-card .badge {
+    max-width: 100%;
+  }
+}

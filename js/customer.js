@@ -123,6 +123,59 @@ function getRiwayatServisCustomer(customerId) {
     .sort(urutTanggalMenurun);
 }
 
+function cocokInvoiceCustomer(customer, invoice) {
+  if (invoice.customerId) return invoice.customerId === customer.id;
+  return cocokKlien(customer, invoice);
+}
+
+function getRiwayatInvoiceCustomer(customerId, batas) {
+  const customer = cariRecord('customers', customerId);
+  if (!customer) return [];
+  const daftar = (dataApp.invoices || [])
+    .filter(function (inv) { return cocokInvoiceCustomer(customer, inv); })
+    .sort(urutTanggalMenurun);
+  return batas ? daftar.slice(0, batas) : daftar;
+}
+
+function hitungRingkasanTagihanCustomer(customer, hariIni) {
+  const hari = hariIni || tanggalHariIni();
+  const hasil = {
+    jumlahDraft: 0,
+    jumlahFinal: 0,
+    jumlahBelumLunas: 0,
+    jumlahLunas: 0,
+    jumlahJatuhTempo: 0,
+    totalTagihan: 0,
+    totalBelumLunas: 0,
+    totalLunas: 0,
+    totalJatuhTempo: 0
+  };
+  (dataApp.invoices || []).forEach(function (inv) {
+    if (!cocokInvoiceCustomer(customer, inv)) return;
+    if (inv.status === 'Draft') {
+      hasil.jumlahDraft += 1;
+      return;
+    }
+    if (inv.status !== 'Final') return;
+    const nilai = Number(inv.grandTotal);
+    const total = Number.isSafeInteger(nilai) && nilai >= 0 ? nilai : 0;
+    hasil.jumlahFinal += 1;
+    hasil.totalTagihan += total;
+    if (inv.statusPembayaran === 'Lunas') {
+      hasil.jumlahLunas += 1;
+      hasil.totalLunas += total;
+      return;
+    }
+    hasil.jumlahBelumLunas += 1;
+    hasil.totalBelumLunas += total;
+    if (parseIsoUtc(inv.jatuhTempo) !== null && inv.jatuhTempo < hari) {
+      hasil.jumlahJatuhTempo += 1;
+      hasil.totalJatuhTempo += total;
+    }
+  });
+  return hasil;
+}
+
 function hitungTrenCustomer(customer, hariIni) {
   const sj = getSuratJalanFinalCustomer(customer);
   let sekarang = 0;
@@ -179,7 +232,8 @@ function hitungRingkasanCustomer(customer, hariIni) {
     jadwalOrderBerikut: terakhirOrder ? geserHariIso(terakhirOrder, interval) : '',
     jumlahOrder: basis.length,
     followUpTerakhir: followUpTerakhir,
-    tren: hitungTrenCustomer(customer, hari)
+    tren: hitungTrenCustomer(customer, hari),
+    tagihan: hitungRingkasanTagihanCustomer(customer, hari)
   };
 }
 
@@ -221,7 +275,8 @@ function getRingkasanMonitoring() {
 function customerPunyaRiwayat(customer) {
   return dataApp.deliveryOrders.some(function (d) { return cocokKlien(customer, d); }) ||
     dataApp.quotations.some(function (q) { return cocokKlien(customer, q); }) ||
-    dataApp.serviceReports.some(function (r) { return cocokKlien(customer, r); });
+    dataApp.serviceReports.some(function (r) { return cocokKlien(customer, r); }) ||
+    (dataApp.invoices || []).some(function (inv) { return cocokInvoiceCustomer(customer, inv); });
 }
 
 async function simpanCustomer(data) {

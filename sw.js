@@ -1,4 +1,4 @@
-const VERSI_CACHE = 'sdm-operasional-v7-4';
+const VERSI_CACHE = 'sdm-operasional-v7-5';
 const HOST_SDK = 'www.gstatic.com';
 
 const FILE_INTI = [
@@ -15,6 +15,7 @@ const FILE_INTI = [
   './js/customer.js',
   './js/servis.js',
   './js/bagikan.js',
+  './js/invoice.js',
   './js/app.js',
   './assets/logo-cv.png',
   './assets/ttd-yudi.png',

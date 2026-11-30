@@ -263,4 +263,112 @@
   .lembar-lks .blok-ttd {
     margin-top: 26px;
   }
+
+  .lembar-inv {
+    overflow-wrap: anywhere;
+  }
+
+  .lembar-inv .judul-dokumen {
+    font-size: 17pt;
+    letter-spacing: 1px;
+    text-decoration: none;
+    margin-bottom: 14px;
+  }
+
+  .lembar-inv .meta-dokumen td:first-child {
+    width: 125px;
+  }
+
+  .lembar-inv .meta-dokumen td:nth-child(2) {
+    width: 8px;
+  }
+
+  .lembar-inv .tujuan-dokumen {
+    padding: 9px 11px;
+    border: 1px solid #b9c3ce;
+    border-left: 3px solid #1f3a5f;
+    background: #f5f7fa;
+    break-inside: avoid;
+  }
+
+  .lembar-inv .tabel-cetak {
+    table-layout: auto;
+    font-size: 10pt;
+  }
+
+  .lembar-inv .tabel-cetak th,
+  .lembar-inv .tabel-cetak td {
+    padding: 5px 6px;
+    border-color: #aeb9c5;
+  }
+
+  .lembar-inv .tabel-cetak th {
+    color: #fff;
+    background: #1f3a5f;
+  }
+
+  .lembar-inv .tabel-cetak .kolom-no {
+    width: 24px;
+  }
+
+  .lembar-inv .tabel-cetak .kolom-angka {
+    width: 42px;
+    white-space: normal;
+  }
+
+  .lembar-inv .tabel-cetak .kolom-uang {
+    width: 112px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lembar-inv .tabel-cetak tbody td:nth-child(4) {
+    width: 48px;
+    text-align: center;
+  }
+
+  .lembar-inv .tabel-cetak tfoot {
+    display: table-row-group;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lembar-inv .tabel-cetak .baris-grand td {
+    color: #1f3a5f;
+    background: #e8eef5;
+    border-top: 2px solid #1f3a5f;
+    font-size: 10.5pt;
+  }
+
+  .lembar-inv div.keterangan {
+    padding: 9px 11px;
+    border: 1px solid #b9c3ce;
+    border-left: 3px solid #1f3a5f;
+    background: #f5f7fa;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .lembar-inv div.keterangan strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #1f3a5f;
+  }
+
+  .lembar-inv .blok-ttd {
+    margin-top: 24px;
+  }
+
+  .lembar-inv .ttd-kolom {
+    min-width: 180px;
+  }
+
+  .lembar-inv .ttd-nama {
+    border-top: 0;
+    padding-top: 0;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+    margin-bottom: 3px;
+  }
 }

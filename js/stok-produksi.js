@@ -272,6 +272,9 @@ function getAlasanBarangTidakBisaDihapus(itemId) {
   if (dataApp.serviceReports.some(function (lap) { return lap.status === 'Draft' && adaItem(lap.partDipakai); })) {
     return 'Barang dipakai di Laporan Servis berstatus Draft';
   }
+  if ((dataApp.invoices || []).some(function (inv) { return inv.status === 'Draft' && adaItem(inv.items); })) {
+    return 'Barang dipakai di Invoice berstatus Draft';
+  }
   return '';
 }
 

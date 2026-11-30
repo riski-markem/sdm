@@ -9,7 +9,8 @@ const TAB_APLIKASI = [
 const SUB_DOKUMEN = [
   { id: 'penawaran', label: 'Penawaran' },
   { id: 'surat-jalan', label: 'Surat Jalan' },
-  { id: 'laporan-servis', label: 'Laporan Servis' }
+  { id: 'laporan-servis', label: 'Laporan Servis' },
+  { id: 'invoice', label: 'Invoice' }
 ];
 
 const KLIEN_MANUAL = '__manual';
@@ -21,6 +22,7 @@ const uiState = {
   stok: { cari: '', kategori: '', status: '', urut: 'kode' },
   penawaran: { cari: '', status: '' },
   suratJalan: { cari: '', status: '' },
+  invoice: { cari: '', status: '', pembayaran: '', jatuhTempo: false },
   laporanServis: { cari: '', status: '', jenis: '', follow: '' },
   customer: { cari: '', status: '', tren: '', urut: 'prioritas' },
   dokumen: { sub: 'penawaran' },
@@ -822,6 +824,174 @@ function docList(jenis, kolom, baris, all, state) {
       +'</div>');
 }
 
+function badgeInvoice(inv) {
+  if (inv.status === 'Draft') return badgeStatus('Draft');
+  if (inv.statusPembayaran === 'Lunas') return '<span class="badge badge-ok">Lunas</span>';
+  if (isInvoiceJatuhTempo(inv)) return '<span class="badge badge-bahaya">Lewat jatuh tempo</span>';
+  return '<span class="badge badge-peringatan">Belum Lunas</span>';
+}
+
+function aksiInvoiceHtml(inv) {
+  const id = { id: inv.id };
+  const kecil = 'tombol-kecil';
+  const aksi = [htmlTombol('Detail', 'inv-detail', id, kecil)];
+  if (inv.status === 'Draft') {
+    aksi.push(htmlTombol('Ubah', 'inv-ubah', id, kecil));
+    aksi.push(htmlTombol('Terbitkan', 'inv-terbit', id, kecil + ' tombol-utama'));
+    aksi.push(htmlTombol('Hapus', 'inv-hapus', id, kecil + ' tombol-bahaya'));
+  } else if (inv.status === 'Final') {
+    aksi.push(htmlTombol('Cetak', 'inv-cetak', id, kecil));
+    aksi.push(htmlTombol('Bagikan', 'bagikan', { jenis: 'inv', id: inv.id }, kecil));
+    if (inv.statusPembayaran !== 'Lunas') aksi.push(htmlTombol('Tandai Lunas', 'inv-lunas', id, kecil + ' tombol-utama'));
+  }
+  return '<div class="aksi-grup">' + aksi.join('') + '</div>';
+}
+
+function ringkasanInvoiceHtml(daftar) {
+  const final = daftar.filter(i => i.status === 'Final');
+  const belum = final.filter(i => i.statusPembayaran !== 'Lunas');
+  const lunas = final.filter(i => i.statusPembayaran === 'Lunas');
+  const lewat = belum.filter(i => isInvoiceJatuhTempo(i));
+  const jumlah = arr => formatRupiah(arr.reduce((n, i) => n + (Number(i.grandTotal) || 0), 0));
+  const kartu = (label, arr, nada) => kartuAngka(label + ' (' + arr.length + ')', jumlah(arr), nada);
+  return '<div class="grid-kartu inv-metrics">' + kartu('Total tagihan', final) + kartu('Lunas', lunas) +
+    kartu('Piutang', belum, belum.length ? 'peringatan' : '') + kartu('Lewat jatuh tempo', lewat, lewat.length ? 'bahaya' : '') + '</div>';
+}
+
+function shellInvoice() {
+  const st = uiState.invoice;
+  return '<div id="inv-ringkasan"></div><div class="toolbar doc-toolbar inv-toolbar">' +
+    '<input type="search" class="input" aria-label="Cari Invoice" placeholder="Cari nomor, customer, atau referensi" data-filter="inv-cari" value="' + escapeHtml(st.cari) + '">' +
+    '<select class="input" aria-label="Status Invoice" data-filter="inv-status">' + opsiSelect(STATUS_INV.map(s => ({ nilai:s, label:s })), st.status, 'Semua status') + '</select>' +
+    '<select class="input" aria-label="Status pembayaran" data-filter="inv-pembayaran">' + opsiSelect(STATUS_PEMBAYARAN_INV.map(s => ({ nilai:s, label:s })), st.pembayaran, 'Semua pembayaran') + '</select>' +
+    '<label class="cek"><input type="checkbox" data-filter="inv-jatuh-tempo"' + (st.jatuhTempo ? ' checked' : '') + '> Lewat jatuh tempo</label>' +
+    htmlTombol('+ Buat Invoice', 'inv-baru', null, 'tombol-utama') + htmlTombol('Dari Surat Jalan', 'inv-pilih-sj') + htmlTombol('Reset', 'inv-reset') + '</div><div id="isi-invoice"></div>';
+}
+
+function isiInvoice() {
+  const semua = getDaftarInvoice();
+  const daftar = getDaftarInvoice(uiState.invoice);
+  isiElemen('inv-ringkasan', ringkasanInvoiceHtml(semua));
+  const kolom = [{label:'Nomor'}, {label:'Tanggal'}, {label:'Customer'}, {label:'Jatuh tempo'}, {label:'Total',kelas:'angka'}, {label:'Status'}, {label:'Aksi',kelas:'aksi'}];
+  const baris = daftar.map(i => [escapeHtml(i.noInvoice || 'DRAFT'), formatTanggalIndonesia(i.tanggal), escapeHtml(i.klien), formatTanggalIndonesia(i.jatuhTempo), formatRupiah(i.grandTotal), badgeInvoice(i), aksiInvoiceHtml(i)]);
+  const kartu = daftar.map(i => '<article class="doc-card inv-card"><div class="doc-card-head"><div class="doc-card-id">' + escapeHtml(i.noInvoice || 'DRAFT') + '</div>' + badgeInvoice(i) + '</div><div class="doc-client">' + escapeHtml(i.klien) + '</div><div class="doc-card-meta"><div><small>Tanggal</small><strong>' + formatTanggalIndonesia(i.tanggal) + '</strong></div><div><small>Jatuh tempo</small><strong>' + formatTanggalIndonesia(i.jatuhTempo) + '</strong></div></div><div class="doc-card-value"><small>Total tagihan</small><strong>' + formatRupiah(i.grandTotal) + '</strong></div>' + aksiInvoiceHtml(i) + '</article>').join('');
+  isiElemen('isi-invoice', '<p class="doc-count" aria-live="polite">Menampilkan ' + daftar.length + ' dari ' + semua.length + ' Invoice</p>' + (daftar.length ? '<div class="doc-desktop">' + tabelHtml(kolom,baris,'') + '</div><div class="doc-mobile">' + kartu + '</div>' : '<div class="kosong">' + (semua.length ? 'Tidak ada Invoice sesuai filter.' : 'Belum ada Invoice.') + '</div>'));
+}
+
+function bukaPilihSuratJalanInvoice() {
+  const daftar = getSuratJalanSiapInvoice();
+  const html = daftar.length ? '<form data-form="inv-pilih-sj">' + fieldHtml('Surat Jalan Final', '<select class="input" name="suratJalanId" required>' + opsiSelect(daftar.map(s => ({nilai:s.id,label:s.noSj + ' - ' + s.klien})), '', 'Pilih Surat Jalan...') + '</select>') + '<p class="info">Barang dan jumlah mengikuti Surat Jalan. Harga dapat dilengkapi sebelum Invoice disimpan.</p>' + kakiFormHtml('Lanjut') + '</form>' : '<div class="kosong">Tidak ada Surat Jalan Final yang belum memiliki Invoice.</div>' + '<div class="modal-kaki">' + htmlTombol('Tutup','tutup-modal') + '</div>';
+  bukaModal('Buat Invoice dari Surat Jalan', html, {jenis:'inv-pilih-sj'});
+}
+
+function fieldCustomerInvoice(inv) {
+  const customer = inv.customerId ? cariRecord('customers', inv.customerId) : null;
+  const manual = !customer && !!inv.klien;
+  const opsi = opsiCustomer(customer ? customer.id : '');
+  opsi.push({nilai:KLIEN_MANUAL,label:'Tulis nama manual (di luar master)'});
+  return fieldHtml('Customer', '<select class="input" name="customerId" required data-pilih-customer>' + opsiSelect(opsi, customer ? customer.id : manual ? KLIEN_MANUAL : '', 'Pilih customer...') + '</select>') + '<div data-klien-manual style="' + (manual ? '' : 'display:none') + '">' + fieldHtml('Nama klien', '<input class="input" name="klien" maxlength="120" value="' + escapeHtml(manual ? inv.klien : '') + '">') + '</div>';
+}
+
+function barisInvoiceBaru() { return {itemId:'',qty:1,harga:''}; }
+
+function htmlBarisInvoice(item, idx, terkait) {
+  const barang = terkait ? '<div class="output">' + escapeHtml(item.nama || item.itemId) + ' (' + escapeHtml(item.satuan || '-') + ')</div>' : '<select class="input" data-inv-field="itemId" required>' + opsiBarang(item.itemId) + '</select>';
+  return '<div class="baris-item doc-item inv-item" data-inv-baris="' + idx + '"><div class="doc-item-head"><strong>Barang ' + (idx + 1) + '</strong>' + (terkait ? '' : htmlTombol('Hapus','inv-hapus-baris',{idx:idx},'tombol-kecil tombol-bahaya')) + '</div>' + fieldHtml('Barang', barang, 'doc-item-wide') + fieldHtml('Jumlah', '<input class="input" type="number" data-inv-field="qty" min="1" step="1" required value="' + escapeHtml(item.qty) + '"' + (terkait ? ' readonly' : '') + '>') + fieldHtml('Harga satuan (Rp)', '<input class="input" type="number" data-inv-field="harga" min="0" step="1" required value="' + escapeHtml(item.harga == null ? '' : item.harga) + '">') + '<div class="doc-item-total"><span>Total baris</span><strong data-inv-jumlah>-</strong></div></div>';
+}
+
+function renderBarisInvoice() {
+  if (!modalState || modalState.jenis !== 'inv') return;
+  isiElemen('editor-invoice', modalState.invItems.map((i, idx) => htmlBarisInvoice(i, idx, !!modalState.suratJalanId)).join(''));
+  perbaruiTotalInvoice();
+}
+
+function perbaruiTotalInvoice() {
+  if (!modalState || modalState.jenis !== 'inv') return;
+  const form = document.querySelector('form[data-form="inv"]');
+  if (!form) return;
+  let lengkap = true;
+  const items = modalState.invItems.map(function(i, idx) {
+    const qty = Number(i.qty), harga = Number(i.harga);
+    const valid = !!i.itemId && Number.isSafeInteger(qty) && qty > 0 && i.harga != null && String(i.harga).trim() !== '' && Number.isSafeInteger(harga) && harga >= 0 && Number.isSafeInteger(qty * harga);
+    const node = form.querySelector('[data-inv-baris="' + idx + '"] [data-inv-jumlah]');
+    if (node) node.textContent = valid ? formatRupiah(qty * harga) : '-';
+    if (!valid) lengkap = false;
+    return {qty:valid ? qty : 0, harga:valid ? harga : 0};
+  });
+  const ppn = form.elements.kenaPpn.checked;
+  const total = hitungTotalInvoice(items, ppn);
+  isiElemen('total-invoice', lengkap && Number.isSafeInteger(total.grandTotal) ? htmlTotalPenawaran(total, ppn) : '<p class="info">Lengkapi barang, jumlah dan harga yang valid untuk menghitung total.</p>');
+}
+
+function bukaFormInvoice(opsi) {
+  const o = opsi || {};
+  let inv = o.id ? cariRecord('invoices', o.id) : null;
+  if (o.id && (!inv || inv.status !== 'Draft')) return laporkanGagal('Invoice Draft tidak ditemukan');
+  if (!inv && o.suratJalanId) {
+    const hasil = buatDraftInvoiceDariSuratJalan(o.suratJalanId);
+    if (!hasil.ok) return laporkanGagal(hasil.pesan);
+    inv = hasil.data;
+  }
+  if (!inv) {
+    const c = o.customerId ? cariRecord('customers',o.customerId) : null;
+    inv = {tanggal:tanggalHariIni(),jatuhTempo:'',kenaPpn:true,customerId:c ? c.id : '',klien:c ? c.nama : '',alamat:c ? c.alamat : '',pic:c ? c.pic : '',items:[barisInvoiceBaru()]};
+  }
+  const terkait = !!inv.suratJalanId;
+  const input = (label,nama,tipe,atribut) => fieldHtml(label, '<input class="input" type="' + tipe + '" name="' + nama + '" value="' + escapeHtml(inv[nama] || '') + '" ' + (atribut || '') + '>');
+  const html = '<form data-form="inv" class="doc-form inv-form"><p class="doc-form-intro">Invoice tidak mengurangi stok. Nomor resmi diberikan saat diterbitkan.</p><h3 class="doc-form-section">1 · Informasi tagihan</h3>' + (terkait ? '<div class="detail-grid">' + itemDetail('Ref. Surat Jalan',escapeHtml(inv.refSj)) + itemDetail('Ref. Penawaran',escapeHtml(inv.refSph || '-')) + itemDetail('Customer',escapeHtml(inv.klien)) + '</div>' : fieldCustomerInvoice(inv)) + '<div class="baris-form">' + input('Tanggal Invoice','tanggal','date','required') + input('Jatuh tempo','jatuhTempo','date','required') + '</div>' + input('PIC klien','pic','text') + fieldHtml('Alamat klien','<textarea class="input" name="alamat" rows="2"' + (terkait ? ' readonly' : '') + '>' + escapeHtml(inv.alamat || '') + '</textarea>') + fieldPenandatangan('Penandatangan',idPenandatanganAman(inv.penandatangan)) + '<h3 class="doc-form-section">2 · Barang dan harga</h3><div id="editor-invoice"></div>' + (terkait ? '' : htmlTombol('+ Tambah Barang','inv-tambah-baris')) + '<label class="cek"><input type="checkbox" name="kenaPpn"' + (inv.kenaPpn !== false ? ' checked' : '') + '> Kenakan PPN 11%</label><div id="total-invoice" class="total-panel"></div><h3 class="doc-form-section">3 · Informasi pembayaran</h3>' + input('Nama bank','bank','text') + input('Nomor rekening','nomorRekening','text','inputmode="numeric"') + input('Atas nama','atasNama','text') + fieldHtml('Catatan','<textarea class="input" name="catatan" rows="3">' + escapeHtml(inv.catatan || '') + '</textarea>') + kakiFormHtml('Simpan Draft') + '</form>';
+  bukaModal(o.id ? 'Ubah Draft Invoice' : 'Buat Invoice', html, {jenis:'inv',id:o.id || '',suratJalanId:inv.suratJalanId || '',customerId:inv.customerId || '',klien:inv.klien || '',invItems:inv.items.map(i => Object.assign({},i))}, 'besar');
+  renderBarisInvoice();
+}
+
+async function simpanFormInvoice(form) {
+  const st = modalState;
+  if (!st || st.jenis !== 'inv') return;
+  const f = form.elements;
+  const data = {id:st.id,suratJalanId:st.suratJalanId,customerId:st.suratJalanId ? st.customerId : f.customerId.value === KLIEN_MANUAL ? '' : f.customerId.value,klien:st.suratJalanId ? st.klien : ambilKlienForm(form),tanggal:f.tanggal.value,jatuhTempo:f.jatuhTempo.value,pic:f.pic.value,alamat:f.alamat.value,penandatangan:f.penandatangan.value,kenaPpn:f.kenaPpn.checked,bank:f.bank.value,nomorRekening:f.nomorRekening.value,atasNama:f.atasNama.value,catatan:f.catatan.value,items:st.invItems.map(i => ({itemId:i.itemId,qty:i.qty,harga:i.harga}))};
+  const hasil = await simpanInvoice(data);
+  if (!hasil.ok) return laporkanGagal(hasil.pesan);
+  if (modalState === st) tutupModal();
+  tampilkanToast(hasil.pesan,'ok');
+  bukaSubDokumen('invoice');
+}
+
+function bukaDetailInvoice(id) {
+  const inv = cariRecord('invoices',id);
+  if (!inv) return laporkanGagal('Invoice tidak ditemukan');
+  const nilai = (label,v) => itemDetail(label,escapeHtml(v || '-'));
+  const grid = '<div class="detail-grid">' + nilai('Nomor',inv.noInvoice || 'DRAFT') + itemDetail('Status',badgeInvoice(inv)) + nilai('Customer',inv.klien) + nilai('Tanggal',formatTanggalIndonesia(inv.tanggal)) + nilai('Jatuh tempo',formatTanggalIndonesia(inv.jatuhTempo)) + nilai('Tanggal bayar',inv.tanggalBayar ? formatTanggalIndonesia(inv.tanggalBayar) : '-') + nilai('Ref. Surat Jalan',inv.refSj) + nilai('Ref. Penawaran',inv.refSph) + nilai('Alamat',inv.alamat) + nilai('PIC',inv.pic) + nilai('Bank',inv.bank) + nilai('Rekening',inv.nomorRekening) + nilai('Atas nama',inv.atasNama) + nilai('Penandatangan',namaPenandatangan(inv.penandatangan)) + nilai('Catatan',inv.catatan) + '</div>';
+  const tabel = tabelHtml([{label:'Barang'},{label:'Jumlah'},{label:'Harga',kelas:'angka'},{label:'Total',kelas:'angka'}],(inv.items || []).map(i => [escapeHtml(i.nama),escapeHtml(i.qty + ' ' + i.satuan),formatRupiah(i.harga),formatRupiah(i.total)]),'Tidak ada barang');
+  bukaModal('Detail Invoice',grid + tabel + htmlTotalPenawaran(inv,inv.kenaPpn !== false) + aksiInvoiceHtml(inv),{jenis:'inv-detail',id:id},'besar');
+}
+
+async function aksiTerbitInvoice(id) {
+  const inv = cariRecord('invoices',id);
+  if (!inv || inv.status !== 'Draft') return laporkanGagal('Invoice Draft tidak ditemukan');
+  if (!await konfirmasi('Terbitkan Invoice','Invoice untuk ' + inv.klien + ' sebesar ' + formatRupiah(inv.grandTotal) + ' akan menjadi Final dan tidak dapat diubah. Stok tidak berubah.','Terbitkan')) return;
+  const hasil = await terbitkanInvoice(id);
+  if (!hasil.ok) return laporkanGagal(hasil.pesan);
+  tampilkanToast(hasil.pesan,'ok');
+  segarkanTab();
+  await bukaModalBagikan('inv',id);
+}
+
+function bukaFormLunasInvoice(id) {
+  const inv = cariRecord('invoices',id);
+  if (!inv || inv.status !== 'Final' || inv.statusPembayaran === 'Lunas') return laporkanGagal('Invoice belum lunas tidak ditemukan');
+  const html = '<form data-form="inv-lunas"><p>' + escapeHtml(inv.noInvoice + ' - ' + inv.klien) + '</p><p>Total tagihan: <strong>' + formatRupiah(inv.grandTotal) + '</strong></p>' + fieldHtml('Tanggal pembayaran','<input class="input" type="date" name="tanggalBayar" required min="' + escapeHtml(inv.tanggal) + '" max="' + escapeHtml(tanggalHariIni()) + '" value="' + escapeHtml(tanggalHariIni()) + '">') + '<p class="info">Pastikan seluruh pembayaran sudah diterima. Status lunas belum dapat dibatalkan.</p>' + kakiFormHtml('Tandai Lunas') + '</form>';
+  bukaModal('Konfirmasi Pembayaran',html,{jenis:'inv-lunas',id:id});
+}
+
+async function simpanFormLunasInvoice(form) {
+  const st = modalState;
+  if (!st || st.jenis !== 'inv-lunas') return;
+  const hasil = await tandaiInvoiceLunas(st.id,form.elements.tanggalBayar.value);
+  if (!hasil.ok) return laporkanGagal(hasil.pesan);
+  tampilkanToast(hasil.pesan,'ok');
+  segarkanTab();
+  if (modalState === st) bukaDetailInvoice(st.id);
+}
+
 function shellPenawaran() {
   return '<div id="doc-summary-sph"></div><div class="toolbar doc-toolbar">' +
     '<input type="search" class="input" aria-label="Cari penawaran" placeholder="Cari nomor, klien, atau PIC" data-filter="sph-cari" value="' + escapeHtml(uiState.penawaran.cari) + '">' +
@@ -882,6 +1052,8 @@ function isiSuratJalan() {
     } else {
       aksi.push(htmlTombol('Cetak Ulang', 'sj-cetak', { id: sj.id }, 'tombol-kecil'));
       aksi.push(htmlTombol('Bagikan', 'bagikan', { jenis: 'sj', id: sj.id }, 'tombol-kecil'));
+      const inv = invoiceUntukSuratJalan(sj.id);
+      aksi.push(inv ? htmlTombol('Lihat Invoice','inv-detail',{id:inv.id},'tombol-kecil') : htmlTombol('Buat Invoice','inv-dari-sj',{id:sj.id},'tombol-kecil tombol-utama'));
     }
     return [
       escapeHtml(sj.noSj || 'DRAFT'),
@@ -1222,6 +1394,7 @@ function bukaDetailCustomer(id) {
   const aksi = '<div class="aksi-grup">' +
     htmlTombol('Catat Follow Up', 'followup-baru', { id: c.id, detail: '1' }, 'tombol-utama') +
     htmlTombol('Buat Laporan Servis', 'lks-baru', { customer: c.id }) +
+    htmlTombol('Buat Invoice', 'inv-baru', { customer: c.id }) +
     htmlTombol('Ubah', 'customer-ubah', { id: c.id, detail: '1' }) +
     htmlTombol(aktif ? 'Nonaktifkan' : 'Aktifkan', 'customer-aktif', { id: c.id, aktif: aktif ? '0' : '1' }) +
     htmlTombol('Hapus', 'customer-hapus', { id: c.id }, 'tombol-bahaya') +
@@ -1231,6 +1404,8 @@ function bukaDetailCustomer(id) {
   const orders=getRiwayatOrderCustomer(c.id);
   const services=getRiwayatServisCustomer(c.id);
   const follow=getRiwayatFollowUp(c.id);
+  const invoices=getRiwayatInvoiceCustomer(c.id);
+  const tagihan=hitungRingkasanTagihanCustomer(c);
   const list=(rows,empty)=>rows.length?'<div class="crm-history">'+rows.join('')+'</div>':'<div class="kosong">'+empty+'</div>';
   const entry=(title,sub,body,action='')=>'<article class="crm-entry"><div><strong>'+title+'</strong><div class="sub">'+sub+'</div></div><div class="crm-entry-body">'+body+'</div>'+action+'</article>';
   const section=(id,label,count,body)=>'<section id="crm-'+id+'" class="crm-section"><h3>'+label+' <span class="crm-count">'+count+'</span></h3>'+body+'</section>';
@@ -1239,6 +1414,8 @@ function bukaDetailCustomer(id) {
   const serviceList=list(services.slice(0,10).map(l=>entry(escapeHtml(l.noLaporan||'DRAFT'),crmDate(l.tanggal)
         +' · '+escapeHtml(l.jenisKunjungan||'-'),escapeHtml(l.unitMesin||'-')+' '+badgeStatus(l.status)+' '+lksCondition(l)
         +' '+lksFollowBadge(l),htmlTombol('Detail','lks-detail',{id:l.id},'tombol-kecil'))),'Belum ada laporan servis');
+  const invoiceList=list(invoices.slice(0,10).map(i=>entry(escapeHtml(i.noInvoice || 'DRAFT'),crmDate(i.tanggal) + ' · Jatuh tempo: ' + crmDate(i.jatuhTempo),badgeInvoice(i) + ' <strong>' + formatRupiah(i.grandTotal) + '</strong>',htmlTombol('Detail','inv-detail',{id:i.id},'tombol-kecil'))),'Belum ada Invoice');
+  const tagihanHtml='<div class="detail-grid">'+itemDetail('Total tagihan',formatRupiah(tagihan.totalTagihan))+itemDetail('Lunas',formatRupiah(tagihan.totalLunas))+itemDetail('Piutang',formatRupiah(tagihan.totalBelumLunas))+itemDetail('Lewat jatuh tempo',formatRupiah(tagihan.totalJatuhTempo))+'</div>';
   const followList=list(follow.map(f=>entry(escapeHtml(f.alasan),crmDate(f.tanggal)+' · '+escapeHtml(f.petugas
         ||'-'),escapeHtml(f.hasil||'-')+(f.tanggalFollowUpBerikut?'<div class="sub">Jadwal berikut: '+crmDate(f.tanggalFollowUpBerikut)
         +'</div>':''),htmlTombol('Hapus','followup-hapus',{id:f.id,customer:c.id},'tombol-kecil tombol-bahaya'))),
@@ -1248,7 +1425,7 @@ function bukaDetailCustomer(id) {
     +badgeStatus(m.status)+'</div>'+crmTrend(m.tren)+'</div>'+aksi+grid+'<p class="crm-hint">Menampilkan hingga 10 dokumen terbaru per jenis; seluruh catatan follow up ditampilkan. Order berasal dari Surat Jalan final, bukan pembayaran.</p>'
     +section('follow','Riwayat follow up',follow.length,followList)+section('quotes','Penawaran',quotes.length,
       quoteList)+section('orders','Pengiriman final',orders.length,orderList)+section('service','Riwayat servis',
-      services.length,serviceList);
+      services.length,serviceList)+section('invoice','Riwayat Invoice',invoices.length,tagihanHtml+invoiceList);
   bukaModal(c.nama, html, { jenis: 'customer-detail', id: c.id }, 'besar');
 }
 
@@ -1346,7 +1523,8 @@ async function simpanFormFollowUp(form) {
 const SUB_VIEW = {
   penawaran: { shell: shellPenawaran, isi: isiPenawaran },
   'surat-jalan': { shell: shellSuratJalan, isi: isiSuratJalan },
-  'laporan-servis': { shell: shellLaporanServis, isi: isiLaporanServis }
+  'laporan-servis': { shell: shellLaporanServis, isi: isiLaporanServis },
+  invoice: { shell: shellInvoice, isi: isiInvoice }
 };
 
 function shellDokumen() {
@@ -1892,7 +2070,7 @@ function renderTab() {
     dashboard: ['Beranda', 'Pantau aktivitas dan prioritas perusahaan'],
     stok: ['Manajemen Stok', 'Cari dan kelola inventaris barang'],
     produksi: ['Produksi', 'Kelola produksi, repacking, dan riwayat'],
-    dokumen: ['Dokumen', 'Penawaran, surat jalan, dan laporan servis'],
+    dokumen: ['Dokumen', 'Penawaran, surat jalan, laporan servis, dan invoice'],
     customer: ['Customer', 'Pantau pelanggan dan tindak lanjut']
   }[uiState.tab];
   konten.innerHTML = '<div class="page-heading"><div><h1>' + escapeHtml(meta[0]) + '</h1><p>' + escapeHtml(meta[1]) + '</p></div></div>' + view.shell();
@@ -1952,6 +2130,39 @@ async function mulaiAplikasi() {
 }
 
 const AKSI = {
+  'inv-baru': function(el) { bukaFormInvoice({customerId:el.dataset.customer}); },
+  'inv-pilih-sj': bukaPilihSuratJalanInvoice,
+  'inv-dari-sj': function(el) { bukaFormInvoice({suratJalanId:el.dataset.id}); },
+  'inv-ubah': function(el) { bukaFormInvoice({id:el.dataset.id}); },
+  'inv-detail': function(el) { bukaDetailInvoice(el.dataset.id); },
+  'inv-terbit': function(el) { return aksiTerbitInvoice(el.dataset.id); },
+  'inv-lunas': function(el) { bukaFormLunasInvoice(el.dataset.id); },
+  'inv-cetak': function(el) {
+    const inv = cariRecord('invoices',el.dataset.id);
+    if (!inv || inv.status !== 'Final') return laporkanGagal('Hanya Invoice Final dapat dicetak');
+    const hasil = cetakInvoice(inv.id);
+    if (!hasil.ok) laporkanGagal(hasil.pesan);
+  },
+  'inv-hapus': function(el) {
+    const inv = cariRecord('invoices',el.dataset.id);
+    if (!inv || inv.status !== 'Draft') return laporkanGagal('Hanya Invoice Draft dapat dihapus');
+    return aksiHapus('Hapus Draft Invoice','Hapus Draft Invoice untuk ' + inv.klien + '?',function() { return hapusInvoice(inv.id); },function() { if (modalState && modalState.id === inv.id) tutupModal(); });
+  },
+  'inv-tambah-baris': function() {
+    if (!modalState || modalState.jenis !== 'inv' || modalState.suratJalanId) return;
+    modalState.invItems.push(barisInvoiceBaru());
+    renderBarisInvoice();
+  },
+  'inv-hapus-baris': function(el) {
+    if (!modalState || modalState.jenis !== 'inv' || modalState.suratJalanId) return;
+    modalState.invItems.splice(Number(el.dataset.idx),1);
+    if (!modalState.invItems.length) modalState.invItems.push(barisInvoiceBaru());
+    renderBarisInvoice();
+  },
+  'inv-reset': function() {
+    Object.assign(uiState.invoice,{cari:'',status:'',pembayaran:'',jatuhTempo:false});
+    renderTab();
+  },
   'produksi-maks': function () {
     const form = document.querySelector('form[data-form="produksi"]');
     if (!form) return;
@@ -2099,6 +2310,9 @@ const AKSI = {
 };
 
 const FORM = {
+  inv: simpanFormInvoice,
+  'inv-pilih-sj': function(form) { bukaFormInvoice({suratJalanId:form.elements.suratJalanId.value}); },
+  'inv-lunas': simpanFormLunasInvoice,
   barang: simpanFormBarang,
   'barang-baru': simpanFormBarangBaru,
   produksi: simpanFormProduksi,
@@ -2111,6 +2325,10 @@ const FORM = {
 };
 
 const FILTER = {
+  'inv-cari': function(el) { uiState.invoice.cari = el.value; },
+  'inv-status': function(el) { uiState.invoice.status = el.value; },
+  'inv-pembayaran': function(el) { uiState.invoice.pembayaran = el.value; },
+  'inv-jatuh-tempo': function(el) { uiState.invoice.jatuhTempo = el.checked; },
   'prod-cari': function(el) { uiState.produksiRiwayat.cari = el.value; },
   'prod-periode': function(el) { uiState.produksiRiwayat.periode = el.value; },
   'stok-cari': function (el) { uiState.stok.cari = el.value; },
@@ -2170,6 +2388,16 @@ function tanganiPerubahan(e) {
     FILTER[t.dataset.filter](t);
     if (t.dataset.filter.indexOf("prod-") === 0) { isiRiwayatProduksi(); return; }
     segarkanTab();
+    return;
+  }
+  if (t.closest('form[data-form="inv"]')) {
+    if (t.dataset.invField && modalState && modalState.jenis === 'inv') {
+      const baris = t.closest('[data-inv-baris]');
+      const item = baris && modalState.invItems[Number(baris.dataset.invBaris)];
+      if (item && (!modalState.suratJalanId || t.dataset.invField === 'harga')) item[t.dataset.invField] = t.value;
+      perbaruiTotalInvoice();
+    } else if (t.name === 'kenaPpn') perbaruiTotalInvoice();
+    else if ('pilihCustomer' in t.dataset && e.type === 'change') tanganiPilihCustomer(t);
     return;
   }
   if (t.closest('[data-baris]')) {

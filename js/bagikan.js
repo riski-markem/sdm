@@ -30,6 +30,13 @@ const JENIS_BAGIKAN = {
     nomor: function (d) { return d.noLaporan; },
     layak: function (d) { return d.status === 'Final' && !!d.noLaporan; },
     render: function (d) { return renderLembarLaporanServis(d); }
+  },
+  inv: {
+    koleksi: 'invoices',
+    judul: 'Invoice',
+    nomor: function (d) { return d.noInvoice; },
+    layak: function (d) { return d.status === 'Final' && !!d.noInvoice; },
+    render: function (d) { return renderLembarInvoice(d); }
   }
 };
 
@@ -85,8 +92,13 @@ function normalisasiTelepon(teks) {
   return angka;
 }
 
-function cariTeleponDokumen(dokumen) {
-  const customer = (dataApp.customers || []).find(function (c) { return cocokKlien(c, dokumen); });
+function cariTeleponDokumen(dokumen, jenis) {
+  const customers = dataApp.customers || [];
+  if (jenis === 'inv') {
+    const cocok = customers.filter(function (c) { return cocokInvoiceCustomer(c, dokumen); });
+    return cocok.length === 1 ? normalisasiTelepon(cocok[0].telepon) : '';
+  }
+  const customer = customers.find(function (c) { return cocokKlien(c, dokumen); });
   return customer ? normalisasiTelepon(customer.telepon) : '';
 }
 
@@ -99,7 +111,7 @@ function getDokumenBagikan(jenis, id) {
 
   const nomor = def.nomor(record);
   const klien = record.klien || '';
-  const penanda = namaPenandatangan(record.penandatangan);
+  const penanda = namaPenandatangan(jenis === 'inv' ? idPenandatanganAman(record.penandatangan) : record.penandatangan);
   const penutup = (penanda ? penanda + '\n' : '') + PROFIL_PERUSAHAAN.nama;
   const pembuka = 'Yth. ' + (klien || 'Bapak/Ibu') + ',\n\n';
   const inti = 'Terlampir ' + def.judul + ' Nomor ' + nomor + ' dari ' + PROFIL_PERUSAHAAN.nama + '.';
@@ -115,7 +127,7 @@ function getDokumenBagikan(jenis, id) {
       klien: klien,
       namaFile: bersihkanNamaFile(nomor + (klien ? ' - ' + klien : '')) + '.pdf',
       html: def.render(record),
-      telepon: cariTeleponDokumen(record),
+      telepon: cariTeleponDokumen(record, jenis),
       subjek: def.judul + ' ' + nomor + ' - ' + PROFIL_PERUSAHAAN.nama,
       teksWa: pembuka + inti + '\n\nTerima kasih.\n' + penutup,
       teksEmail: pembuka + inti + '\n\nAtas perhatian dan kerja samanya kami ucapkan terima kasih.\n\nHormat kami,\n' + penutup

@@ -7,7 +7,7 @@ const FIREBASE_CONFIG = {
 };
 
 const ROOT_PATH = 'operasionalCv';
-const KOLEKSI_DATA = ['masterItems', 'bomRecipes', 'productionLogs', 'quotations', 'deliveryOrders', 'customers', 'serviceReports', 'followUps'];
+const KOLEKSI_DATA = ['masterItems', 'bomRecipes', 'productionLogs', 'quotations', 'deliveryOrders', 'customers', 'serviceReports', 'followUps', 'invoices'];
 
 const dataApp = {
   masterItems: [],
@@ -17,7 +17,8 @@ const dataApp = {
   deliveryOrders: [],
   customers: [],
   serviceReports: [],
-  followUps: []
+  followUps: [],
+  invoices: []
 };
 
 let firebaseDb = null;
