@@ -134,8 +134,3 @@ function getMasterItemsAwal() {
 function getBomRecipesAwal() {
   return JSON.parse(JSON.stringify(BOM_RECIPES_AWAL));
 }
-
-function hitungEstimasiPerDrigen(takaranKg) {
-  if (!takaranKg || takaranKg <= 0) return 0;
-  return Math.floor(BERAT_DRIGEN_KG / takaranKg);
-}

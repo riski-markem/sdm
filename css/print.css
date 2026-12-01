@@ -284,11 +284,18 @@
   }
 
   .lembar-inv .tujuan-dokumen {
-    padding: 9px 11px;
-    border: 1px solid #b9c3ce;
-    border-left: 3px solid #1f3a5f;
-    background: #f5f7fa;
+    margin: 16px 0 14px;
+    padding: 8px 0 0;
+    border-top: 0.75pt solid #8a9099;
     break-inside: avoid;
+  }
+
+  .lembar-inv .tujuan-dokumen > div:first-child {
+    margin-bottom: 3px;
+    font-size: 8.5pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555b63;
   }
 
   .lembar-inv .tabel-cetak {
@@ -298,13 +305,29 @@
 
   .lembar-inv .tabel-cetak th,
   .lembar-inv .tabel-cetak td {
-    padding: 5px 6px;
-    border-color: #aeb9c5;
+    padding: 6px 6px;
+    border-style: solid;
+    border-width: 0 0 0.5pt;
+    border-color: #c3c9d0;
   }
 
   .lembar-inv .tabel-cetak th {
-    color: #fff;
-    background: #1f3a5f;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    border-width: 1pt 0;
+    border-color: #000;
+    background: none;
+    color: #000;
+    font-size: 9.5pt;
+  }
+
+  .lembar-inv .tabel-cetak th:nth-child(2) {
+    text-align: left;
+  }
+
+  .lembar-inv .tabel-cetak th:nth-child(5),
+  .lembar-inv .tabel-cetak th:nth-child(6) {
+    text-align: right;
   }
 
   .lembar-inv .tabel-cetak .kolom-no {
@@ -334,26 +357,37 @@
     break-inside: avoid;
   }
 
+  .lembar-inv .tabel-cetak tfoot td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-width: 0;
+  }
+
   .lembar-inv .tabel-cetak .baris-grand td {
-    color: #1f3a5f;
-    background: #e8eef5;
-    border-top: 2px solid #1f3a5f;
-    font-size: 10.5pt;
+    padding-top: 6px;
+    border-width: 1pt 0 0;
+    border-color: #000;
+    background: none;
+    color: #000;
+    font-size: 11pt;
   }
 
   .lembar-inv div.keterangan {
-    padding: 9px 11px;
-    border: 1px solid #b9c3ce;
-    border-left: 3px solid #1f3a5f;
-    background: #f5f7fa;
+    margin: 14px 0 0;
+    padding: 8px 0 0;
+    border-top: 0.75pt solid #8a9099;
     page-break-inside: avoid;
     break-inside: avoid;
   }
 
   .lembar-inv div.keterangan strong {
     display: block;
-    margin-bottom: 4px;
-    color: #1f3a5f;
+    margin-bottom: 3px;
+    font-size: 8.5pt;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555b63;
   }
 
   .lembar-inv .blok-ttd {

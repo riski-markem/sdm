@@ -1,6 +1,9 @@
 const STATUS_INV = ['Draft', 'Final'];
 const STATUS_PEMBAYARAN_INV = ['Belum Lunas', 'Lunas'];
 const invoiceSedangDiterbitkan = new Set();
+const SKEMA_INV = ['penuh', 'dp', 'pelunasan'];
+const LABEL_SKEMA_INV = { penuh: 'Tagihan penuh', dp: 'Uang muka (DP)', pelunasan: 'Pelunasan' };
+const NET_PILIHAN_INV = [0, 7, 14, 30, 45, 60];
 
 function formatNomorInvoice(urut, tanggalIso) {
   const t = parseTanggalIso(tanggalIso);
@@ -9,6 +12,42 @@ function formatNomorInvoice(urut, tanggalIso) {
 
 function tanggalInvoiceValid(iso) {
   return /^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) && dateKeIso(parseTanggalIso(iso)) === iso;
+}
+
+function tambahHariIso(iso, hari) {
+  const t = parseTanggalIso(iso);
+  t.setDate(t.getDate() + Number(hari));
+  return dateKeIso(t);
+}
+
+function skemaInvoice(inv) {
+  return inv && SKEMA_INV.includes(inv.skema) ? inv.skema : 'penuh';
+}
+
+function labelSyaratInvoice(inv) {
+  const net = inv.netHari;
+  if (net === null || net === undefined || net === '') return '';
+  if (Number(inv.diskonPersen) > 0) return inv.diskonPersen + '/' + inv.diskonHari + ', Net ' + net;
+  return Number(net) === 0 ? 'Tunai' : 'NET ' + net;
+}
+
+function hitungDiskonCepat(inv, tanggalBayar) {
+  const persen = Number(inv.diskonPersen);
+  if (!(persen > 0)) return 0;
+  if (tanggalBayar > tambahHariIso(inv.tanggal, inv.diskonHari)) return 0;
+  return Math.round(Number(inv.grandTotal) * persen / 100);
+}
+
+function invoiceKlienSama(inv, klien, customerId) {
+  if (inv.customerId && customerId) return inv.customerId === customerId;
+  return String(inv.klien || '').trim().toLowerCase() === String(klien || '').trim().toLowerCase();
+}
+
+function getDpTersediaInvoice(kecualiId) {
+  const dipakai = new Set(daftarInvoiceLokal().filter(function (r) { return r.refDpId && r.id !== kecualiId; }).map(function (r) { return r.refDpId; }));
+  return daftarInvoiceLokal().filter(function (r) {
+    return r.status === 'Final' && skemaInvoice(r) === 'dp' && !dipakai.has(r.id);
+  }).sort(function (a, b) { return b.tanggal.localeCompare(a.tanggal); });
 }
 
 function daftarInvoiceLokal() {
@@ -39,7 +78,7 @@ function buatDraftInvoiceDariSuratJalan(id) {
   });
   return { ok: true, pesan: '', data: {
     suratJalanId: sj.id, refSj: sj.noSj, refSph: sj.refSph || '', customerId: sj.customerId || (q && q.customerId) || '',
-    klien: sj.klien, alamat: sj.alamat || '', pic: (q && q.pic) || '', tanggal: tanggalHariIni(), jatuhTempo: '',
+    klien: sj.klien, alamat: sj.alamat || '', pic: (q && q.pic) || '', tanggal: tanggalHariIni(), jatuhTempo: '', skema: 'penuh', netHari: 30,
     kenaPpn: q ? penawaranKenaPpn(q) : true, penandatangan: idPenandatanganAman(sj.penandatangan), items: items,
     bank: '', nomorRekening: '', atasNama: '', catatan: ''
   } };
@@ -51,7 +90,29 @@ function hitungTotalInvoice(items, kenaPpn) {
 
 function siapkanRecordInvoice(data, lama) {
   if (!tanggalInvoiceValid(data.tanggal)) return { ok: false, pesan: 'Tanggal Invoice tidak valid' };
-  if (!tanggalInvoiceValid(data.jatuhTempo) || data.jatuhTempo < data.tanggal) return { ok: false, pesan: 'Jatuh tempo wajib diisi dan tidak boleh sebelum tanggal Invoice' };
+  const skema = data.skema === undefined ? skemaInvoice(lama) : data.skema;
+  if (!SKEMA_INV.includes(skema)) return { ok: false, pesan: 'Skema tagihan tidak dikenal' };
+  const netMentah = data.netHari;
+  const manual = netMentah === undefined || netMentah === null || netMentah === '' || netMentah === 'manual';
+  let netHari = null;
+  let jatuhTempo = data.jatuhTempo;
+  if (manual) {
+    if (!tanggalInvoiceValid(jatuhTempo) || jatuhTempo < data.tanggal) return { ok: false, pesan: 'Jatuh tempo wajib diisi dan tidak boleh sebelum tanggal Invoice' };
+  } else {
+    netHari = Number(netMentah);
+    if (!NET_PILIHAN_INV.includes(netHari)) return { ok: false, pesan: 'Termin pembayaran tidak valid' };
+    jatuhTempo = tambahHariIso(data.tanggal, netHari);
+  }
+  let diskonPersen = 0;
+  let diskonHari = 0;
+  const diskonMentah = data.diskonPersen === undefined || data.diskonPersen === null ? '' : String(data.diskonPersen).trim();
+  if (diskonMentah !== '' && Number(diskonMentah) !== 0) {
+    diskonPersen = Number(diskonMentah);
+    diskonHari = Number(data.diskonHari);
+    if (netHari === null || netHari <= 1) return { ok: false, pesan: 'Diskon bayar cepat hanya untuk termin NET lebih dari 1 hari' };
+    if (!/^\d{1,2}(\.\d{1,2})?$/.test(diskonMentah) || !(diskonPersen > 0 && diskonPersen <= 50)) return { ok: false, pesan: 'Persen diskon harus lebih dari 0 sampai 50 (maksimal dua desimal)' };
+    if (!Number.isInteger(diskonHari) || diskonHari < 1 || diskonHari >= netHari) return { ok: false, pesan: 'Batas hari diskon harus bilangan bulat antara 1 dan NET dikurangi 1' };
+  }
   const sjId = String(data.suratJalanId || '');
   const sj = sjId ? cariRecord('deliveryOrders', sjId) : null;
   if (sjId && (!sj || sj.status !== 'Final' || !sj.noSj)) return { ok: false, pesan: 'Referensi Surat Jalan harus berstatus Final' };
@@ -77,6 +138,30 @@ function siapkanRecordInvoice(data, lama) {
   const kenaPpn = data.kenaPpn === undefined ? (lama ? lama.kenaPpn !== false : true) : data.kenaPpn !== false;
   const total = hitungTotalInvoice(items, kenaPpn);
   if (!Number.isSafeInteger(total.grandTotal) || total.grandTotal <= 0) return { ok: false, pesan: 'Total Invoice harus lebih dari 0 dan dalam batas rupiah yang valid' };
+  let tagihan = total.grandTotal;
+  let dpPersen = 0;
+  let refPo = '';
+  let refDpId = '';
+  let refDpNo = '';
+  let potongan = 0;
+  if (skema === 'dp') {
+    dpPersen = Number(data.dpPersen);
+    if (!Number.isInteger(dpPersen) || dpPersen < 1 || dpPersen > 99) return { ok: false, pesan: 'Persen DP harus bilangan bulat 1 sampai 99' };
+    tagihan = Math.round(total.grandTotal * dpPersen / 100);
+    refPo = String(data.refPo || '').trim();
+  } else if (skema === 'pelunasan') {
+    const dp = cariRecord('invoices', String(data.refDpId || ''));
+    if (!dp || dp.status !== 'Final' || skemaInvoice(dp) !== 'dp') return { ok: false, pesan: 'Pilih Invoice DP yang sudah terbit' };
+    if (!invoiceKlienSama(dp, klien, sj ? sj.customerId : data.customerId)) return { ok: false, pesan: 'Invoice DP harus untuk customer yang sama' };
+    const dipakai = daftarInvoiceLokal().find(function (r) { return r.refDpId === dp.id && r.id !== (lama && lama.id); });
+    if (dipakai) return { ok: false, pesan: 'Invoice DP ini sudah dipakai pada Invoice pelunasan lain' };
+    refDpId = dp.id;
+    refDpNo = dp.noInvoice;
+    potongan = Number(dp.grandTotal);
+    tagihan = total.grandTotal - potongan;
+    if (tagihan <= 0) return { ok: false, pesan: 'Total Invoice harus lebih besar dari DP yang dikurangkan' };
+  }
+  if (!Number.isSafeInteger(tagihan) || tagihan <= 0) return { ok: false, pesan: 'Nominal tagihan tidak valid' };
   const bank = String(data.bank || '').trim();
   const nomorRekening = String(data.nomorRekening || '').trim();
   const atasNama = String(data.atasNama || '').trim();
@@ -85,8 +170,10 @@ function siapkanRecordInvoice(data, lama) {
     id: lama ? lama.id : buatId('invoices'), noInvoice: '', suratJalanId: sjId, refSj: sj ? sj.noSj : '', refSph: sj ? sj.refSph || '' : '',
     customerId: sj ? sj.customerId || data.customerId || '' : data.customerId || '', klien: klien,
     alamat: String(sj ? sj.alamat || '' : data.alamat || '').trim(), pic: String(data.pic || '').trim(),
-    tanggal: data.tanggal, jatuhTempo: data.jatuhTempo, items: items, kenaPpn: kenaPpn,
-    subtotal: total.subtotal, ppn11: total.ppn11, grandTotal: total.grandTotal,
+    tanggal: data.tanggal, jatuhTempo: jatuhTempo, netHari: netHari, items: items, kenaPpn: kenaPpn,
+    skema: skema, dpPersen: dpPersen, refPo: refPo, refDpId: refDpId, refDpNo: refDpNo, potongan: potongan,
+    diskonPersen: diskonPersen, diskonHari: diskonHari, diskonDiberikan: 0,
+    subtotal: total.subtotal, ppn11: total.ppn11, totalPenuh: total.grandTotal, grandTotal: tagihan,
     penandatangan: idPenandatanganAman(data.penandatangan || (lama && lama.penandatangan)),
     bank: bank, nomorRekening: nomorRekening, atasNama: atasNama, catatan: String(data.catatan || '').trim(),
     status: 'Draft', statusPembayaran: 'Belum Lunas', tanggalBayar: ''
@@ -122,6 +209,7 @@ async function simpanInvoice(data) {
     return await transaksiInvoice(function (daftar) {
       if (lama && (!daftar[inv.id] || daftar[inv.id].status !== 'Draft')) return { ok: false, pesan: 'Invoice bukan Draft lagi' };
       if (inv.suratJalanId && Object.values(daftar).some(function (r) { return r.id !== inv.id && r.suratJalanId === inv.suratJalanId; })) return { ok: false, pesan: 'Surat Jalan sudah memiliki Invoice' };
+      if (inv.refDpId && Object.values(daftar).some(function (r) { return r.id !== inv.id && r.refDpId === inv.refDpId; })) return { ok: false, pesan: 'Invoice DP ini sudah dipakai pada Invoice pelunasan lain' };
       daftar[inv.id] = inv;
       return { ok: true, pesan: 'Draft Invoice tersimpan', data: inv };
     });
@@ -160,6 +248,7 @@ async function terbitkanInvoice(id) {
       if (!daftar[id] || daftar[id].status !== 'Draft') return { ok: false, pesan: 'Invoice sudah diterbitkan atau dihapus' };
       if (sidikInvoice(daftar[id]) !== sidikInvoice(inv)) return { ok: false, pesan: 'Draft berubah. Muat ulang sebelum menerbitkan' };
       if (final.suratJalanId && Object.values(daftar).some(function (r) { return r.id !== id && r.suratJalanId === final.suratJalanId; })) return { ok: false, pesan: 'Surat Jalan sudah memiliki Invoice' };
+      if (final.refDpId && Object.values(daftar).some(function (r) { return r.id !== id && r.refDpId === final.refDpId; })) return { ok: false, pesan: 'Invoice DP ini sudah dipakai pada Invoice pelunasan lain' };
       daftar[id] = final;
       return { ok: true, pesan: 'Invoice diterbitkan', data: final };
     });
@@ -176,7 +265,7 @@ async function tandaiInvoiceLunas(id, tanggalBayar) {
       if (!inv || inv.status !== 'Final') return { ok: false, pesan: 'Invoice Final tidak ditemukan' };
       if (inv.statusPembayaran === 'Lunas') return { ok: false, pesan: 'Invoice sudah lunas' };
       if (tanggal < inv.tanggal) return { ok: false, pesan: 'Tanggal pembayaran tidak boleh sebelum tanggal Invoice' };
-      daftar[id] = Object.assign({}, inv, { statusPembayaran: 'Lunas', tanggalBayar: tanggal });
+      daftar[id] = Object.assign({}, inv, { statusPembayaran: 'Lunas', tanggalBayar: tanggal, diskonDiberikan: hitungDiskonCepat(inv, tanggal) });
       return { ok: true, pesan: 'Invoice ditandai lunas', data: daftar[id] };
     });
   } catch (err) { return { ok: false, pesan: 'Gagal memperbarui pembayaran: ' + err.message }; }
@@ -197,20 +286,67 @@ function getDaftarInvoice(filter) {
   }).sort(function (a, b) { return b.tanggal.localeCompare(a.tanggal) || b.id.localeCompare(a.id); });
 }
 
+function susunTabelInvoice(inv, barisBarang, rincianPpn) {
+  const skema = skemaInvoice(inv);
+  const baris = function (label, nilai, kelas) {
+    return '<tr' + (kelas ? ' class="' + kelas + '"' : '') + '><td colspan="5" class="label-total">' + escapeHtml(label) + '</td><td class="kolom-uang">' + nilai + '</td></tr>';
+  };
+  if (skema === 'dp') {
+    const rujukan = inv.refPo ? 'Purchase Order (PO) No. ' + inv.refPo : inv.refSph ? 'Penawaran No. ' + inv.refSph : 'pesanan ' + inv.klien;
+    const uraian = 'Pembayaran DP ' + inv.dpPersen + '% untuk ' + escapeHtml(rujukan) + '<br>Dari total pesanan ' + formatRupiah(inv.totalPenuh);
+    return {
+      baris: '<tr><td class="kolom-no">1</td><td>' + uraian + '</td><td class="kolom-angka">1</td><td></td><td class="kolom-uang">' + formatRupiah(inv.grandTotal) + '</td><td class="kolom-uang">' + formatRupiah(inv.grandTotal) + '</td></tr>',
+      footer: baris('Total Tagihan', formatRupiah(inv.grandTotal), 'baris-grand')
+    };
+  }
+  if (skema === 'pelunasan') {
+    return {
+      baris: barisBarang,
+      footer: rincianPpn + baris(inv.kenaPpn !== false ? 'Grand Total' : 'Total', formatRupiah(inv.totalPenuh)) +
+        baris('Dikurangi DP (Invoice No. ' + inv.refDpNo + ')', '-' + formatRupiah(inv.potongan)) +
+        baris('Sisa Tagihan', formatRupiah(inv.grandTotal), 'baris-grand')
+    };
+  }
+  return { baris: barisBarang, footer: rincianPpn + baris('Total Tagihan', formatRupiah(inv.grandTotal), 'baris-grand') };
+}
+
+function catatanDiskonInvoice(inv) {
+  if (!(Number(inv.diskonPersen) > 0)) return '';
+  const batas = formatTanggalIndonesia(tambahHariIso(inv.tanggal, inv.diskonHari));
+  const nominal = formatRupiah(Math.round(Number(inv.grandTotal) * Number(inv.diskonPersen) / 100));
+  return '<p class="keterangan">Syarat pembayaran ' + escapeHtml(labelSyaratInvoice(inv)) + ': potongan ' +
+    escapeHtml(inv.diskonPersen) + '% (' + nominal + ') apabila dilunasi paling lambat ' + batas +
+    '. Setelah tanggal tersebut, pembayaran penuh paling lambat ' + formatTanggalIndonesia(inv.jatuhTempo) + '.</p>';
+}
+
 function renderLembarInvoice(inv) {
   const p = PROFIL_PERUSAHAAN;
   const penanda = idPenandatanganAman(inv.penandatangan);
   const baris = inv.items.map(function (item, i) {
-    return '<tr><td class="kolom-no">' + (i + 1) + '</td><td>' + escapeHtml(item.nama) + '</td><td class="kolom-angka">' + escapeHtml(item.qty) + '</td><td>' + escapeHtml(item.satuan) + '</td><td class="kolom-uang">' + formatRupiah(item.harga) + '</td><td class="kolom-uang">' + formatRupiah(item.total) + '</td></tr>';
+    return '<tr><td class="kolom-no">' + (i + 1) + '</td><td>' + escapeHtml(item.nama) + '</td><td class="kolom-angka">' +
+      escapeHtml(item.qty) + '</td><td>' + escapeHtml(item.satuan) + '</td><td class="kolom-uang">' + formatRupiah(item.harga) +
+      '</td><td class="kolom-uang">' + formatRupiah(item.total) + '</td></tr>';
   }).join('');
   const meta = function (label, nilai) { return '<tr><td>' + escapeHtml(label) + '</td><td>:</td><td>' + escapeHtml(nilai) + '</td></tr>'; };
-  const total = inv.kenaPpn !== false ? '<tr><td colspan="5" class="label-total">Subtotal</td><td class="kolom-uang">' + formatRupiah(inv.subtotal) + '</td></tr><tr><td colspan="5" class="label-total">PPN ' + Math.round(PPN_RATE * 100) + '%</td><td class="kolom-uang">' + formatRupiah(inv.ppn11) + '</td></tr>' : '';
-  const rekening = inv.bank && inv.nomorRekening && inv.atasNama ? '<div class="keterangan"><strong>Informasi pembayaran</strong><div>Bank: ' + escapeHtml(inv.bank) + '</div><div>No. rekening: ' + escapeHtml(inv.nomorRekening) + '</div><div>Atas nama: ' + escapeHtml(inv.atasNama) + '</div></div>' : '';
+  const total = inv.kenaPpn !== false ? '<tr><td colspan="5" class="label-total">Subtotal</td><td class="kolom-uang">' +
+    formatRupiah(inv.subtotal) + '</td></tr><tr><td colspan="5" class="label-total">PPN ' + Math.round(PPN_RATE * 100) +
+    '%</td><td class="kolom-uang">' + formatRupiah(inv.ppn11) + '</td></tr>' : '';
+  const rekening = inv.bank && inv.nomorRekening && inv.atasNama ? '<div class="keterangan"><strong>Informasi pembayaran</strong><div>Bank: ' +
+    escapeHtml(inv.bank) + '</div><div>No. rekening: ' + escapeHtml(inv.nomorRekening) + '</div><div>Atas nama: ' +
+    escapeHtml(inv.atasNama) + '</div></div>' : '';
+  const bagianTabel = susunTabelInvoice(inv, baris, total);
   return '<div class="lembar-cetak lembar-inv lembar-sph"><div class="kop-surat"><img class="kop-logo" src="' + escapeHtml(p.logo) + '" alt=""><div class="kop-teks"><div>' + escapeHtml(p.alamat) + '</div><div>Telp. ' + escapeHtml(p.telepon) + ' | ' + escapeHtml(p.email) + '</div></div></div>' +
-    '<h1 class="judul-dokumen">INVOICE</h1><table class="meta-dokumen"><tbody>' + meta('Nomor', inv.noInvoice || 'DRAFT') + meta('Tanggal', formatTanggalIndonesia(inv.tanggal)) + meta('Jatuh tempo', formatTanggalIndonesia(inv.jatuhTempo)) + (inv.refSj ? meta('Ref. Surat Jalan', inv.refSj) : '') + (inv.refSph ? meta('Ref. Penawaran', inv.refSph) : '') + '</tbody></table>' +
+    '<h1 class="judul-dokumen">INVOICE</h1><table class="meta-dokumen"><tbody>' + meta('Nomor', inv.noInvoice || 'DRAFT') +
+      meta('Tanggal', formatTanggalIndonesia(inv.tanggal)) + meta('Jatuh tempo', formatTanggalIndonesia(inv.jatuhTempo)) +
+      (labelSyaratInvoice(inv) ? meta('Syarat pembayaran', labelSyaratInvoice(inv)) : '') +
+      (inv.refSj ? meta('Ref. Surat Jalan', inv.refSj) : '') + (inv.refSph ? meta('Ref. Penawaran', inv.refSph) : '') +
+      '</tbody></table>' +
     '<div class="tujuan-dokumen"><div>Ditagihkan kepada</div><div class="tujuan-nama">' + escapeHtml(inv.klien) + '</div>' + (inv.pic ? '<div>Up. ' + escapeHtml(inv.pic) + '</div>' : '') + '<div>' + escapeHtml(inv.alamat).replace(/\n/g, '<br>') + '</div></div>' +
-    '<table class="tabel-cetak"><thead><tr><th class="kolom-no">No</th><th>Deskripsi Barang</th><th>Qty</th><th>Satuan</th><th>Harga Satuan</th><th>Jumlah</th></tr></thead><tbody>' + baris + '</tbody><tfoot>' + total + '<tr class="baris-grand"><td colspan="5" class="label-total">Total Tagihan</td><td class="kolom-uang">' + formatRupiah(inv.grandTotal) + '</td></tr></tfoot></table>' +
-    rekening + (inv.catatan ? '<p class="keterangan">' + escapeHtml(inv.catatan).replace(/\n/g, '<br>') + '</p>' : '') + '<div class="blok-ttd"><div class="ttd-kolom"><div>Hormat kami,</div><div class="ttd-ruang">' + htmlGambarTtd(penanda) + '</div><div class="ttd-nama">' + escapeHtml(namaPenandatangan(penanda)) + '</div><div>' + escapeHtml(p.nama) + '</div></div></div></div>';
+    '<table class="tabel-cetak"><thead><tr><th class="kolom-no">No</th><th>Deskripsi Barang</th><th>Qty</th><th>Satuan</th><th>Harga Satuan</th><th>Jumlah</th></tr></thead><tbody>' + bagianTabel.baris + '</tbody><tfoot>' + bagianTabel.footer + '</tfoot></table>' + catatanDiskonInvoice(inv) +
+    rekening + (inv.catatan ? '<p class="keterangan">' + escapeHtml(inv.catatan).replace(/\n/g, '<br>') + '</p>' : '') +
+      '<div class="blok-ttd"><div class="ttd-kolom"><div>Hormat kami,</div><div class="ttd-ruang">' + htmlGambarTtd(penanda) +
+      '</div><div class="ttd-nama">' + escapeHtml(namaPenandatangan(penanda)) + '</div><div>' + escapeHtml(p.nama) +
+      '</div></div></div></div>';
 }
 
 function cetakInvoice(id) {
