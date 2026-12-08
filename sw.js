@@ -1,4 +1,4 @@
-const VERSI_CACHE = 'sdm-operasional-v7-8';
+const VERSI_CACHE = 'sdm-operasional-v7-10';
 const HOST_SDK = 'www.gstatic.com';
 
 const FILE_INTI = [

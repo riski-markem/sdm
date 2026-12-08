@@ -64,15 +64,41 @@ function formatNomorSph(urut, tanggalIso) {
   return formatNomorUrut(urut, 3) + '/SPH-CV/' + bulanRomawi(tanggal.getMonth() + 1) + '/' + tanggal.getFullYear();
 }
 
+const TAMPIL_PPN = ['ringkas', 'dpp'];
+const FAKTOR_DPP_NILAI_LAIN = 11 / 12;
+const TARIF_PPN_FAKTUR = 0.12;
+
 function penawaranKenaPpn(q) {
   return !q || q.kenaPpn !== false;
+}
+
+function penawaranTampilPpn(q) {
+  return q && q.tampilPpn === 'dpp' ? 'dpp' : 'ringkas';
+}
+
+function hitungPpnDppNilaiLain(subtotal) {
+  const dpp = Math.round(Number(subtotal) * FAKTOR_DPP_NILAI_LAIN);
+  return { dpp: dpp, ppn: Math.round(dpp * TARIF_PPN_FAKTUR) };
+}
+
+function htmlBarisPpnLembar(dok, kolomLabel) {
+  if (dok.kenaPpn === false) return '';
+  const baris = function (label, nilai) {
+    return '<tr><td colspan="' + kolomLabel + '" class="label-total">' + label + '</td><td class="kolom-uang">' + formatRupiah(nilai) + '</td></tr>';
+  };
+  if (penawaranTampilPpn(dok) === 'dpp') {
+    return baris('Subtotal', dok.subtotal) +
+      baris('DPP Nilai Lain (11/12 \u00d7 Subtotal)', hitungPpnDppNilaiLain(dok.subtotal).dpp) +
+      baris('PPN 12% \u00d7 DPP Nilai Lain', dok.ppn11);
+  }
+  return baris('Subtotal', dok.subtotal) + baris('PPN ' + Math.round(PPN_RATE * 100) + '%', dok.ppn11);
 }
 
 function hitungTotalPenawaran(items, kenaPpn) {
   const subtotal = items.reduce(function (total, item) {
     return total + Math.round(Number(item.qty) * Number(item.harga));
   }, 0);
-  const ppn11 = kenaPpn === false ? 0 : Math.round(subtotal * PPN_RATE);
+  const ppn11 = kenaPpn === false ? 0 : hitungPpnDppNilaiLain(subtotal).ppn;
   return { subtotal: subtotal, ppn11: ppn11, grandTotal: subtotal + ppn11 };
 }
 
@@ -131,6 +157,7 @@ async function simpanPenawaran(data) {
   const kenaPpn = data.kenaPpn === undefined || data.kenaPpn === null
     ? penawaranKenaPpn(lama)
     : data.kenaPpn !== false;
+  const tampilPpn = TAMPIL_PPN.includes(data.tampilPpn) ? data.tampilPpn : penawaranTampilPpn(lama);
   const total = hitungTotalPenawaran(items, kenaPpn);
   const penandatangan = idPenandatanganAman(data.penandatangan || (lama && lama.penandatangan));
 
@@ -151,6 +178,7 @@ async function simpanPenawaran(data) {
     alamat: (data.alamat || '').trim(),
     items: items,
     kenaPpn: kenaPpn,
+    tampilPpn: tampilPpn,
     penandatangan: penandatangan,
     subtotal: total.subtotal,
     ppn11: total.ppn11,
@@ -229,8 +257,7 @@ function renderLembarPenawaran(q) {
   }).join('');
 
   const barisTotal = penawaranKenaPpn(q)
-    ? '<tr><td colspan="5" class="label-total">Subtotal</td><td class="kolom-uang">' + formatRupiah(q.subtotal) + '</td></tr>' +
-      '<tr><td colspan="5" class="label-total">PPN 11%</td><td class="kolom-uang">' + formatRupiah(q.ppn11) + '</td></tr>' +
+    ? htmlBarisPpnLembar(q, 5) +
       '<tr class="baris-grand"><td colspan="5" class="label-total">Grand Total</td><td class="kolom-uang">' + formatRupiah(q.grandTotal) + '</td></tr>'
     : '<tr class="baris-grand"><td colspan="5" class="label-total">Total</td><td class="kolom-uang">' + formatRupiah(q.subtotal) + '</td></tr>';
 

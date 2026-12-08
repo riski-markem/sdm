@@ -116,6 +116,8 @@ function bukaDetailCustomer(id, tab) {
     itemDetail('Jumlah order', escapeHtml(m.jumlahOrder)) +
     itemDetail('Tren 90 hari', htmlTren(m.tren)) +
     itemDetail('Telepon', escapeHtml(c.telepon || '-')) +
+    itemDetail('NPWP', escapeHtml(c.npwp || '-')) +
+    itemDetail('NITKU', escapeHtml(c.nitku || '-')) +
     itemDetail('Alamat', escapeHtml(c.alamat || '-')) +
     itemDetail('Alias', escapeHtml(c.alias || '-')) +
     '</div>' + (c.catatan ? '<p class="info">' + escapeHtml(c.catatan) + '</p>' : '');
@@ -183,7 +185,7 @@ function bukaDetailCustomer(id, tab) {
 function bukaFormCustomer(id, dariDetail) {
   const c = id ? cariRecord('customers', id) : null;
   if (id && !c) return laporkanGagal('Customer tidak ditemukan');
-  const d = c || { nama: '', alias: '', alamat: '', pic: '', telepon: '', catatan: '', intervalOrderHari: INTERVAL_ORDER_DEFAULT, pantau: 'cairan', aktif: true };
+  const d = c || { nama: '', alias: '', alamat: '', pic: '', telepon: '', npwp: '', nitku: '', catatan: '', intervalOrderHari: INTERVAL_ORDER_DEFAULT, pantau: 'cairan', aktif: true };
   const html = '<form data-form="customer" class="doc-form crm-form"><p class="doc-form-intro">Lengkapi identitas customer dan aturan pemantauan order.</p><h3 class="doc-form-section">1 · Identitas & kontak</h3>' +
     fieldHtml('Nama customer', '<input class="input" type="text" name="nama" required maxlength="120" value="' + escapeHtml(d.nama) + '">') +
     fieldHtml('Alias (nama lain di dokumen)', '<input class="input" type="text" name="alias" maxlength="300" placeholder="Pisahkan dengan koma, contoh: Pabrik A, PT Pabrik A" value="' + escapeHtml(d.alias || '') + '">') +
@@ -192,6 +194,11 @@ function bukaFormCustomer(id, dariDetail) {
       fieldHtml('PIC', '<input class="input" type="text" name="pic" maxlength="120" value="' + escapeHtml(d.pic || '') + '">') +
       fieldHtml('Telepon', '<input class="input" type="tel" name="telepon" maxlength="40" value="' + escapeHtml(d.telepon || '') + '">') +
     '</div>' +
+    '<div class="baris-form">' +
+      fieldHtml('NPWP (16 digit)', '<input class="input" type="text" name="npwp" inputmode="numeric" maxlength="24" placeholder="Opsional" value="' + escapeHtml(d.npwp || '') + '">') +
+      fieldHtml('NITKU (22 digit)', '<input class="input" type="text" name="nitku" inputmode="numeric" maxlength="30" placeholder="Opsional, untuk cabang atau pabrik" value="' + escapeHtml(d.nitku || '') + '">') +
+    '</div>' +
+    '<p class="info">NPWP dan NITKU dicetak di Invoice agar cocok dengan Faktur Pajak. NITKU terdiri dari NPWP 16 digit ditambah 6 digit.</p>' +
     '<h3 class="doc-form-section">2 · Aturan monitoring</h3><div class="baris-form">' +
       fieldHtml('Batas hari tanpa order', '<input class="input" type="number" name="interval" min="1" max="365" step="1" required value="' + escapeHtml(d.intervalOrderHari || INTERVAL_ORDER_DEFAULT) + '">') +
       fieldHtml('Barang yang dipantau', '<select class="input" name="pantau">' + opsiSelect(OPSI_PANTAU, d.pantau || 'cairan') + '</select>') +
@@ -215,6 +222,8 @@ async function simpanFormCustomer(form) {
     alamat: f.alamat.value,
     pic: f.pic.value,
     telepon: f.telepon.value,
+    npwp: f.npwp.value,
+    nitku: f.nitku.value,
     catatan: f.catatan.value,
     intervalOrderHari: f.interval.value,
     pantau: f.pantau.value,

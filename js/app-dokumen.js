@@ -185,6 +185,10 @@ function bukaFormPenawaran(id) {
     fieldHtml('Alamat klien', '<textarea class="input" name="alamat" rows="2">' + escapeHtml(q ? q.alamat : '') + '</textarea>') +
     fieldPenandatangan('Penandatangan', idPenandatanganAman(q ? q.penandatangan : '')) +
     '<label class="cek"><input type="checkbox" name="kenaPpn"' + (penawaranKenaPpn(q) ? ' checked' : '') + '> Kenakan PPN 11%</label>' +
+    fieldHtml('Tampilan PPN di lembar', '<select class="input" name="tampilPpn">' + opsiSelect([
+      { nilai: 'ringkas', label: 'Ringkas: PPN 11%' },
+      { nilai: 'dpp', label: 'Rincian: DPP Nilai Lain (11/12) dan PPN 12%' }
+    ], penawaranTampilPpn(q)) + '</select>') +
     '<h3 class="doc-form-section">2 · Daftar barang</h3><div id="editor-baris"></div>' +
     htmlTombol('+ Tambah Barang', 'tambah-baris', null, 'doc-add') +
     '<div class="total-panel" id="total-sph"></div>' +
@@ -207,6 +211,7 @@ async function simpanFormPenawaran(form) {
     alamat: f.alamat.value,
     penandatangan: f.penandatangan.value,
     kenaPpn: f.kenaPpn.checked,
+    tampilPpn: f.tampilPpn.value,
     items: kumpulkanItemForm()
   });
   if (!hasil.ok) return laporkanGagal(hasil.pesan);

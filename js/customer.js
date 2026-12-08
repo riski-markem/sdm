@@ -279,6 +279,18 @@ function customerPunyaRiwayat(customer) {
     (dataApp.invoices || []).some(function (inv) { return cocokInvoiceCustomer(customer, inv); });
 }
 
+function bersihkanDigitPajak(nilai) {
+  return String(nilai === undefined || nilai === null ? '' : nilai).replace(/[\s.\-]/g, '');
+}
+
+function validasiIdentitasPajak(npwp, nitku) {
+  if (npwp && !/^\d{16}$/.test(npwp)) return 'NPWP harus 16 digit angka';
+  if (nitku && !/^\d{22}$/.test(nitku)) return 'NITKU harus 22 digit angka (NPWP 16 digit ditambah 6 digit)';
+  if (nitku && !npwp) return 'Isi NPWP 16 digit sebelum mengisi NITKU';
+  if (nitku && nitku.slice(0, 16) !== npwp) return '16 digit pertama NITKU harus sama dengan NPWP';
+  return '';
+}
+
 async function simpanCustomer(data) {
   const nama = String(data.nama || '').trim().replace(/\s+/g, ' ');
   if (!nama) return { ok: false, pesan: 'Nama customer wajib diisi' };
@@ -296,6 +308,11 @@ async function simpanCustomer(data) {
 
   const lama = data.id ? cariRecord('customers', data.id) : null;
   if (data.id && !lama) return { ok: false, pesan: 'Customer tidak ditemukan' };
+
+  const npwp = bersihkanDigitPajak(data.npwp === undefined ? (lama ? lama.npwp : '') : data.npwp);
+  const nitku = bersihkanDigitPajak(data.nitku === undefined ? (lama ? lama.nitku : '') : data.nitku);
+  const pesanPajak = validasiIdentitasPajak(npwp, nitku);
+  if (pesanPajak) return { ok: false, pesan: pesanPajak };
 
   const kunci = normalisasiNama(nama);
   const kembar = dataApp.customers.some(function (c) {
@@ -317,6 +334,8 @@ async function simpanCustomer(data) {
     alamat: String(data.alamat === undefined ? (lama ? lama.alamat : '') : data.alamat).trim(),
     pic: String(data.pic === undefined ? (lama ? lama.pic : '') : data.pic).trim(),
     telepon: String(data.telepon === undefined ? (lama ? lama.telepon : '') : data.telepon).trim(),
+    npwp: npwp,
+    nitku: nitku,
     catatan: String(data.catatan === undefined ? (lama ? lama.catatan : '') : data.catatan).trim(),
     intervalOrderHari: interval,
     pantau: pantau,

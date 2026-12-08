@@ -64,6 +64,8 @@ function tanganiPilihCustomer(select) {
   if (f.alamat) f.alamat.value = customer.alamat || '';
   if (f.pic) f.pic.value = customer.pic || '';
   if (f.picPelanggan) f.picPelanggan.value = customer.pic || '';
+  if (f.npwp) f.npwp.value = customer.npwp || '';
+  if (f.nitku) f.nitku.value = customer.nitku || '';
 }
 
 function barisBaru(jenis) {
@@ -141,12 +143,17 @@ function renderBarisEditor() {
   }).join(''));
 }
 
-function htmlTotalPenawaran(total, kenaPpn) {
+function htmlTotalPenawaran(total, kenaPpn, tampilPpn) {
   if (kenaPpn === false) {
     return '<div class="total-baris total-grand"><span>Total (tanpa PPN)</span><strong>' + formatRupiah(total.grandTotal) + '</strong></div>';
   }
-  return '<div class="total-baris"><span>Subtotal</span><strong>' + formatRupiah(total.subtotal) + '</strong></div>' +
-    '<div class="total-baris"><span>PPN 11%</span><strong>' + formatRupiah(total.ppn11) + '</strong></div>' +
+  const baris = function (label, nilai) {
+    return '<div class="total-baris"><span>' + label + '</span><strong>' + formatRupiah(nilai) + '</strong></div>';
+  };
+  const rincian = tampilPpn === 'dpp'
+    ? baris('DPP Nilai Lain (11/12 \u00d7 Subtotal)', hitungPpnDppNilaiLain(total.subtotal).dpp) + baris('PPN 12% \u00d7 DPP Nilai Lain', total.ppn11)
+    : baris('PPN 11%', total.ppn11);
+  return baris('Subtotal', total.subtotal) + rincian +
     '<div class="total-baris total-grand"><span>Grand Total</span><strong>' + formatRupiah(total.grandTotal) + '</strong></div>';
 }
 
@@ -171,7 +178,8 @@ function perbaruiRingkasanForm() {
     });
     const formSph = document.querySelector('form[data-form="sph"]');
     const kenaPpn = !formSph || !formSph.elements.kenaPpn || formSph.elements.kenaPpn.checked;
-    isiElemen('total-sph', htmlTotalPenawaran(hitungTotalPenawaran(valid, kenaPpn), kenaPpn));
+    const tampilPpn = formSph && formSph.elements.tampilPpn ? formSph.elements.tampilPpn.value : 'ringkas';
+    isiElemen('total-sph', htmlTotalPenawaran(hitungTotalPenawaran(valid, kenaPpn), kenaPpn, tampilPpn));
     const form = formSph;
     const tanggal = form ? form.elements.tanggal.value : '';
     const keluaran = elById('berlaku-sph');

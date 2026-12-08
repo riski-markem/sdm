@@ -3005,7 +3005,8 @@ textarea.input {
     background: var(--warna-latar);
     color: var(--warna-teks-redup);
   }
-  .inv-form [data-aksi="inv-tambah-baris"] {
+  .inv-form [data-aksi="inv-tambah-baris"],
+  .inv-form [data-aksi="inv-tambah-jasa"] {
     width: 100%;
     min-height: 44px;
     margin-bottom: 12px;

@@ -97,9 +97,17 @@ const AKSI = {
     modalState.invItems.push(barisInvoiceBaru());
     renderBarisInvoice();
   },
+  'inv-tambah-jasa': function() {
+    if (!modalState || modalState.jenis !== 'inv') return;
+    modalState.invItems.push(barisJasaInvoiceBaru());
+    renderBarisInvoice();
+  },
   'inv-hapus-baris': function(el) {
-    if (!modalState || modalState.jenis !== 'inv' || modalState.suratJalanId) return;
-    modalState.invItems.splice(Number(el.dataset.idx),1);
+    if (!modalState || modalState.jenis !== 'inv') return;
+    const idx = Number(el.dataset.idx);
+    const baris = modalState.invItems[idx];
+    if (!baris || (modalState.suratJalanId && baris.jenis !== 'jasa')) return;
+    modalState.invItems.splice(idx,1);
     if (!modalState.invItems.length) modalState.invItems.push(barisInvoiceBaru());
     renderBarisInvoice();
   },
@@ -121,6 +129,10 @@ const AKSI = {
   'lihat-menurun': function () { Object.assign(uiState.customer,{cari:'',status:'',tren:'turun',urut:'prioritas'});pindahTab('customer'); },
   'crm-metric': function (el) {
     Object.assign(uiState.customer, { status: el.dataset.status, tren: el.dataset.tren });
+    ['status', 'tren'].forEach(function (k) {
+      const kontrol = document.querySelector('[data-filter="cust-' + k + '"]');
+      if (kontrol) kontrol.value = uiState.customer[k];
+    });
     segarkanTab();
   },
   'cust-tab': function (el) {
@@ -135,8 +147,10 @@ const AKSI = {
   },
   'crm-reset': function () {
     Object.assign(uiState.customer, { cari: '', status: '', tren: '', urut: 'prioritas' });
-    const kolomCari = document.querySelector('[data-filter="cust-cari"]');
-    if (kolomCari) kolomCari.value = uiState.customer.cari;
+    ['cari', 'status', 'tren', 'urut'].forEach(function (k) {
+      const kontrol = document.querySelector('[data-filter="cust-' + k + '"]');
+      if (kontrol) kontrol.value = uiState.customer[k];
+    });
     segarkanTab();
   },
   'lihat-servis': function () {
@@ -179,12 +193,13 @@ const AKSI = {
   'dialog-batal': function () { tutupDialog(false); },
   'stok-status': function (el) {
     uiState.stok.status = el.dataset.status;
+    const select = document.querySelector('[data-filter="stok-status"]');
+    if (select) select.value = uiState.stok.status;
     isiStok();
   },
   'stok-reset': function () {
     Object.assign(uiState.stok, {cari:'',kategori:'',status:'',urut:'kode'});
-    const kolomCari = document.querySelector('[data-filter="stok-cari"]');
-    if (kolomCari) kolomCari.value = uiState.stok.cari;
+    ['cari','kategori','status','urut'].forEach(function(k) { const el = document.querySelector('[data-filter="stok-' + k + '"]'); if (el) el.value = uiState.stok[k]; });
     isiStok();
   },
   'detail-barang': function(el) { bukaDetailBarang(el.dataset.id); },
@@ -308,7 +323,13 @@ const FILTER = {
   'prod-cari': function(el) { uiState.produksiRiwayat.cari = el.value; },
   'prod-periode': function(el) { uiState.produksiRiwayat.periode = el.value; },
   'stok-cari': function (el) { uiState.stok.cari = el.value; },
-  'cust-cari': function (el) { uiState.customer.cari = el.value; }
+  'stok-kategori': function (el) { uiState.stok.kategori = el.value; },
+  'stok-status': function (el) { uiState.stok.status = el.value; },
+  'stok-urut': function (el) { uiState.stok.urut = el.value; },
+  'cust-cari': function (el) { uiState.customer.cari = el.value; },
+  'cust-status': function (el) { uiState.customer.status = el.value; },
+  'cust-tren': function(el){uiState.customer.tren=el.value;},
+  'cust-urut': function(el){uiState.customer.urut=el.value;}
 };
 
 function tanganiKlik(e) {
@@ -355,9 +376,9 @@ function tanganiPerubahan(e) {
     if (t.dataset.invField && modalState && modalState.jenis === 'inv') {
       const baris = t.closest('[data-inv-baris]');
       const item = baris && modalState.invItems[Number(baris.dataset.invBaris)];
-      if (item && (!modalState.suratJalanId || t.dataset.invField === 'harga')) item[t.dataset.invField] = t.value;
+      if (item && (item.jenis === 'jasa' || !modalState.suratJalanId || t.dataset.invField === 'harga')) item[t.dataset.invField] = t.value;
       perbaruiTotalInvoice();
-    } else if (t.name === 'kenaPpn') perbaruiTotalInvoice();
+    } else if (t.name === 'kenaPpn' || t.name === 'tampilPpn') perbaruiTotalInvoice();
     else if (NAMA_FIELD_SKEMA_INV.includes(t.name)) {
       perbaruiSkemaInvoice();
       perbaruiTotalInvoice();
@@ -372,7 +393,7 @@ function tanganiPerubahan(e) {
     if (t.name === "qty" || t.name === "produk") isiPreviewProduksi();
     return;
   }
-  if (t.closest('form[data-form="sph"]') && (t.name === 'tanggal' || t.name === 'kenaPpn')) {
+  if (t.closest('form[data-form="sph"]') && (t.name === 'tanggal' || t.name === 'kenaPpn' || t.name === 'tampilPpn')) {
     perbaruiRingkasanForm();
     return;
   }

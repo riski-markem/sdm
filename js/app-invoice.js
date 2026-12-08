@@ -34,12 +34,7 @@ function ringkasanInvoiceHtml(daftar) {
 
 function bukaPilihSuratJalanInvoice() {
   const daftar = getSuratJalanSiapInvoice();
-  const html = daftar.length ? '<form data-form="inv-pilih-sj">' + fieldHtml('Surat Jalan Final',
-      '<select class="input" name="suratJalanId" required>' + opsiSelect(daftar.map(s => ({nilai:s.id,label:s.noSj + ' - ' +
-      s.klien})), '', 'Pilih Surat Jalan...') + '</select>') +
-      '<p class="info">Barang dan jumlah mengikuti Surat Jalan. Harga dapat dilengkapi sebelum Invoice disimpan.</p>' +
-      kakiFormHtml('Lanjut') + '</form>' : '<div class="kosong">Tidak ada Surat Jalan Final yang belum memiliki Invoice.</div>' +
-      '<div class="modal-kaki">' + htmlTombol('Tutup','tutup-modal') + '</div>';
+  const html = daftar.length ? '<form data-form="inv-pilih-sj">' + fieldHtml('Surat Jalan Final', '<select class="input" name="suratJalanId" required>' + opsiSelect(daftar.map(s => ({nilai:s.id,label:s.noSj + ' - ' + s.klien})), '', 'Pilih Surat Jalan...') + '</select>') + '<p class="info">Barang dan jumlah mengikuti Surat Jalan. Harga dapat dilengkapi sebelum Invoice disimpan.</p>' + kakiFormHtml('Lanjut') + '</form>' : '<div class="kosong">Tidak ada Surat Jalan Final yang belum memiliki Invoice.</div>' + '<div class="modal-kaki">' + htmlTombol('Tutup','tutup-modal') + '</div>';
   bukaModal('Buat Invoice dari Surat Jalan', html, {jenis:'inv-pilih-sj'});
 }
 
@@ -48,24 +43,28 @@ function fieldCustomerInvoice(inv) {
   const manual = !customer && !!inv.klien;
   const opsi = opsiCustomer(customer ? customer.id : '');
   opsi.push({nilai:KLIEN_MANUAL,label:'Tulis nama manual (di luar master)'});
-  return fieldHtml('Customer', '<select class="input" name="customerId" required data-pilih-customer>' + opsiSelect(opsi,
-      customer ? customer.id : manual ? KLIEN_MANUAL : '', 'Pilih customer...') + '</select>') +
-      '<div data-klien-manual style="' + (manual ? '' : 'display:none') + '">' + fieldHtml('Nama klien',
-      '<input class="input" name="klien" maxlength="120" value="' + escapeHtml(manual ? inv.klien : '') + '">') + '</div>';
+  return fieldHtml('Customer', '<select class="input" name="customerId" required data-pilih-customer>' + opsiSelect(opsi, customer ? customer.id : manual ? KLIEN_MANUAL : '', 'Pilih customer...') + '</select>') + '<div data-klien-manual style="' + (manual ? '' : 'display:none') + '">' + fieldHtml('Nama klien', '<input class="input" name="klien" maxlength="120" value="' + escapeHtml(manual ? inv.klien : '') + '">') + '</div>';
 }
 
-function barisInvoiceBaru() { return {itemId:'',qty:1,harga:''}; }
+function barisInvoiceBaru() { return {jenis:'barang',itemId:'',qty:1,harga:''}; }
+
+function barisJasaInvoiceBaru() { return {jenis:'jasa',itemId:'',nama:'',satuan:'Paket',qty:1,harga:''}; }
 
 function htmlBarisInvoice(item, idx, terkait) {
-  const barang = terkait ? '<div class="output">' + escapeHtml(item.nama || item.itemId) + ' (' + escapeHtml(item.satuan || '-') + ')</div>' : '<select class="input" data-inv-field="itemId" required>' + opsiBarang(item.itemId) + '</select>';
-  return '<div class="baris-item doc-item inv-item" data-inv-baris="' + idx + '"><div class="doc-item-head"><strong>Barang ' +
-      (idx + 1) + '</strong>' + (terkait ? '' : htmlTombol('Hapus','inv-hapus-baris',{idx:idx},'tombol-kecil tombol-bahaya')) +
-      '</div>' + fieldHtml('Barang', barang, 'doc-item-wide') + fieldHtml('Jumlah',
-      '<input class="input" type="number" data-inv-field="qty" min="1" step="1" required value="' + escapeHtml(item.qty) + '"' +
-      (terkait ? ' readonly' : '') + '>') + fieldHtml('Harga satuan (Rp)',
-      '<input class="input" type="number" data-inv-field="harga" min="0" step="1" required value="' +
-      escapeHtml(item.harga == null ? '' : item.harga) + '">') +
-      '<div class="doc-item-total"><span>Total baris</span><strong data-inv-jumlah>-</strong></div></div>';
+  const jasa = item.jenis === 'jasa';
+  const terkaitBarang = terkait && !jasa;
+  const uraian = jasa
+    ? fieldHtml('Uraian jasa', '<input class="input" type="text" data-inv-field="nama" maxlength="150" required placeholder="Contoh: Jasa instalasi mesin" value="' + escapeHtml(item.nama || '') + '">', 'doc-item-wide') +
+      fieldHtml('Satuan', '<input class="input" type="text" data-inv-field="satuan" maxlength="20" required value="' + escapeHtml(item.satuan || '') + '">')
+    : fieldHtml('Barang', terkaitBarang
+      ? '<div class="output">' + escapeHtml(item.nama || item.itemId) + ' (' + escapeHtml(item.satuan || '-') + ')</div>'
+      : '<select class="input" data-inv-field="itemId" required>' + opsiBarang(item.itemId) + '</select>', 'doc-item-wide');
+  const hapus = terkaitBarang ? '' : htmlTombol('Hapus', 'inv-hapus-baris', { idx: idx }, 'tombol-kecil tombol-bahaya');
+  return '<div class="baris-item doc-item inv-item" data-inv-baris="' + idx + '"><div class="doc-item-head"><strong>' + (jasa ? 'Jasa ' : 'Barang ') + (idx + 1) + '</strong>' + hapus + '</div>' +
+    uraian +
+    fieldHtml('Jumlah', '<input class="input" type="number" data-inv-field="qty" min="1" step="1" required value="' + escapeHtml(item.qty) + '"' + (terkaitBarang ? ' readonly' : '') + '>') +
+    fieldHtml('Harga satuan (Rp)', '<input class="input" type="number" data-inv-field="harga" min="0" step="1" required value="' + escapeHtml(item.harga == null ? '' : item.harga) + '">') +
+    '<div class="doc-item-total"><span>Total baris</span><strong data-inv-jumlah>-</strong></div></div>';
 }
 
 function renderBarisInvoice() {
@@ -81,7 +80,8 @@ function perbaruiTotalInvoice() {
   let lengkap = true;
   const items = modalState.invItems.map(function(i, idx) {
     const qty = Number(i.qty), harga = Number(i.harga);
-    const valid = !!i.itemId && Number.isSafeInteger(qty) && qty > 0 && i.harga != null && String(i.harga).trim() !== '' && Number.isSafeInteger(harga) && harga >= 0 && Number.isSafeInteger(qty * harga);
+    const punyaIsi = i.jenis === 'jasa' ? !!String(i.nama || '').trim() && !!String(i.satuan || '').trim() : !!i.itemId;
+    const valid = punyaIsi && Number.isSafeInteger(qty) && qty > 0 && i.harga != null && String(i.harga).trim() !== '' && Number.isSafeInteger(harga) && harga >= 0 && Number.isSafeInteger(qty * harga);
     const node = form.querySelector('[data-inv-baris="' + idx + '"] [data-inv-jumlah]');
     if (node) node.textContent = valid ? formatRupiah(qty * harga) : '-';
     if (!valid) lengkap = false;
@@ -89,7 +89,7 @@ function perbaruiTotalInvoice() {
   });
   const ppn = form.elements.kenaPpn.checked;
   const total = hitungTotalInvoice(items, ppn);
-  isiElemen('total-invoice', lengkap && Number.isSafeInteger(total.grandTotal) ? htmlTotalPenawaran(total, ppn) + htmlRingkasSkemaInvoice(form, total) : '<p class="info">Lengkapi barang, jumlah dan harga yang valid untuk menghitung total.</p>');
+  isiElemen('total-invoice', lengkap && Number.isSafeInteger(total.grandTotal) ? htmlTotalPenawaran(total, ppn, form.elements.tampilPpn.value) + htmlRingkasSkemaInvoice(form, total) : '<p class="info">Lengkapi barang atau jasa, jumlah dan harga yang valid untuk menghitung total.</p>');
 }
 
 const NAMA_FIELD_SKEMA_INV = ['skema', 'netHari', 'tanggal', 'dpPersen', 'refDpId', 'diskonAktif', 'diskonPersen', 'diskonHari'];
@@ -173,11 +173,12 @@ function htmlTotalInvoiceDetail(inv) {
     return '<div class="total-baris' + (kelas ? ' ' + kelas : '') + '"><span>' + escapeHtml(label) + '</span><strong>' + nilai + '</strong></div>';
   };
   const penuh = { subtotal: inv.subtotal, ppn11: inv.ppn11, grandTotal: inv.totalPenuh || inv.grandTotal };
-  if (skema === 'dp') return htmlTotalPenawaran(penuh, inv.kenaPpn !== false) + baris('Tagihan DP ' + inv.dpPersen + '%', formatRupiah(inv.grandTotal), 'total-grand');
+  const tampil = penawaranTampilPpn(inv);
+  if (skema === 'dp') return htmlTotalPenawaran(penuh, inv.kenaPpn !== false, tampil) + baris('Tagihan DP ' + inv.dpPersen + '%', formatRupiah(inv.grandTotal), 'total-grand');
   if (skema === 'pelunasan') {
-    return htmlTotalPenawaran(penuh, inv.kenaPpn !== false) + baris('Dikurangi DP (' + inv.refDpNo + ')', '-' + formatRupiah(inv.potongan)) + baris('Sisa Tagihan', formatRupiah(inv.grandTotal), 'total-grand');
+    return htmlTotalPenawaran(penuh, inv.kenaPpn !== false, tampil) + baris('Dikurangi DP (' + inv.refDpNo + ')', '-' + formatRupiah(inv.potongan)) + baris('Sisa Tagihan', formatRupiah(inv.grandTotal), 'total-grand');
   }
-  return htmlTotalPenawaran(inv, inv.kenaPpn !== false);
+  return htmlTotalPenawaran(inv, inv.kenaPpn !== false, tampil);
 }
 
 function infoDiskonInvoice(inv) {
@@ -198,25 +199,12 @@ function bukaFormInvoice(opsi) {
   }
   if (!inv) {
     const c = o.customerId ? cariRecord('customers',o.customerId) : null;
-    inv = {tanggal:tanggalHariIni(),jatuhTempo:'',skema:'penuh',netHari:30,kenaPpn:true,customerId:c ? c.id : '',klien:c ? c.nama : '',alamat:c ? c.alamat : '',pic:c ? c.pic : '',items:[barisInvoiceBaru()]};
+    inv = {tanggal:tanggalHariIni(),jatuhTempo:'',skema:'penuh',netHari:30,kenaPpn:true,tampilPpn:'ringkas',customerId:c ? c.id : '',klien:c ? c.nama : '',alamat:c ? c.alamat : '',pic:c ? c.pic : '',npwp:c ? c.npwp || '' : '',nitku:c ? c.nitku || '' : '',items:[barisInvoiceBaru()]};
   }
   const terkait = !!inv.suratJalanId;
   const input = (label,nama,tipe,atribut) => fieldHtml(label, '<input class="input" type="' + tipe + '" name="' + nama + '" value="' + escapeHtml(inv[nama] || '') + '" ' + (atribut || '') + '>');
-  const html = '<form data-form="inv" class="doc-form inv-form"><p class="doc-form-intro">Invoice tidak mengurangi stok. Nomor resmi diberikan saat diterbitkan.</p><h3 class="doc-form-section">1 · Informasi tagihan</h3>' +
-      (terkait ? '<div class="detail-grid">' + itemDetail('Ref. Surat Jalan',escapeHtml(inv.refSj)) + itemDetail('Ref. Penawaran',
-      escapeHtml(inv.refSph || '-')) + itemDetail('Customer',escapeHtml(inv.klien)) + '</div>' : fieldCustomerInvoice(inv)) +
-      '<div class="baris-form">' + input('Tanggal Invoice','tanggal','date','required') + '</div>' + htmlSkemaInvoice(inv) +
-      input('PIC klien','pic','text') + fieldHtml('Alamat klien','<textarea class="input" name="alamat" rows="2"' +
-      (terkait ? ' readonly' : '') + '>' + escapeHtml(inv.alamat || '') + '</textarea>') + fieldPenandatangan('Penandatangan',
-      idPenandatanganAman(inv.penandatangan)) +
-      '<h3 class="doc-form-section">2 · Barang dan harga</h3><div id="editor-invoice"></div>' +
-      (terkait ? '' : htmlTombol('+ Tambah Barang','inv-tambah-baris')) +
-      '<label class="cek"><input type="checkbox" name="kenaPpn"' + (inv.kenaPpn !== false ? ' checked' : '') +
-      '> Kenakan PPN 11%</label><div id="total-invoice" class="total-panel"></div><h3 class="doc-form-section">3 · Informasi pembayaran</h3>' +
-      input('Nama bank','bank','text') + input('Nomor rekening','nomorRekening','text','inputmode="numeric"') + input('Atas nama',
-      'atasNama','text') + fieldHtml('Catatan','<textarea class="input" name="catatan" rows="3">' +
-      escapeHtml(inv.catatan || '') + '</textarea>') + kakiFormHtml('Simpan Draft') + '</form>';
-  bukaModal(o.id ? 'Ubah Draft Invoice' : 'Buat Invoice', html, {jenis:'inv',id:o.id || '',suratJalanId:inv.suratJalanId || '',customerId:inv.customerId || '',klien:inv.klien || '',invItems:inv.items.map(i => Object.assign({},i))}, 'besar');
+  const html = '<form data-form="inv" class="doc-form inv-form"><p class="doc-form-intro">Invoice tidak mengurangi stok. Nomor resmi diberikan saat diterbitkan.</p><h3 class="doc-form-section">1 · Informasi tagihan</h3>' + (terkait ? '<div class="detail-grid">' + itemDetail('Ref. Surat Jalan',escapeHtml(inv.refSj)) + itemDetail('Ref. Penawaran',escapeHtml(inv.refSph || '-')) + itemDetail('Customer',escapeHtml(inv.klien)) + '</div>' : fieldCustomerInvoice(inv)) + '<div class="baris-form">' + input('Tanggal Invoice','tanggal','date','required') + '</div>' + htmlSkemaInvoice(inv) + input('PIC klien','pic','text') + fieldHtml('Alamat klien','<textarea class="input" name="alamat" rows="2"' + (terkait ? ' readonly' : '') + '>' + escapeHtml(inv.alamat || '') + '</textarea>') + '<div class="baris-form">' + input('NPWP (16 digit)','npwp','text','inputmode="numeric" maxlength="24"') + input('NITKU (22 digit)','nitku','text','inputmode="numeric" maxlength="30"') + '</div>' + fieldPenandatangan('Penandatangan',idPenandatanganAman(inv.penandatangan)) + '<h3 class="doc-form-section">2 · Barang, jasa, dan harga</h3><div id="editor-invoice"></div><div class="aksi-grup">' + (terkait ? '' : htmlTombol('+ Tambah Barang','inv-tambah-baris')) + htmlTombol('+ Tambah Jasa','inv-tambah-jasa') + '</div><label class="cek"><input type="checkbox" name="kenaPpn"' + (inv.kenaPpn !== false ? ' checked' : '') + '> Kenakan PPN 11%</label>' + fieldHtml('Tampilan PPN di lembar','<select class="input" name="tampilPpn">' + opsiSelect([{nilai:'ringkas',label:'Ringkas: PPN 11%'},{nilai:'dpp',label:'Rincian: DPP Nilai Lain (11/12) dan PPN 12%'}],penawaranTampilPpn(inv)) + '</select>') + '<div id="total-invoice" class="total-panel"></div><h3 class="doc-form-section">3 · Informasi pembayaran</h3>' + input('Nama bank','bank','text') + input('Nomor rekening','nomorRekening','text','inputmode="numeric"') + input('Atas nama','atasNama','text') + fieldHtml('Catatan','<textarea class="input" name="catatan" rows="3">' + escapeHtml(inv.catatan || '') + '</textarea>') + kakiFormHtml('Simpan Draft') + '</form>';
+  bukaModal(o.id ? 'Ubah Draft Invoice' : 'Buat Invoice', html, {jenis:'inv',id:o.id || '',suratJalanId:inv.suratJalanId || '',customerId:inv.customerId || '',klien:inv.klien || '',invItems:inv.items.map(i => Object.assign({jenis:'barang'},i))}, 'besar');
   renderBarisInvoice();
   perbaruiSkemaInvoice();
 }
@@ -225,14 +213,7 @@ async function simpanFormInvoice(form) {
   const st = modalState;
   if (!st || st.jenis !== 'inv') return;
   const f = form.elements;
-  const data = {id:st.id,suratJalanId:st.suratJalanId,
-      customerId:st.suratJalanId ? st.customerId : f.customerId.value === KLIEN_MANUAL ? '' : f.customerId.value,
-      klien:st.suratJalanId ? st.klien : ambilKlienForm(form),tanggal:f.tanggal.value,skema:f.skema.value,
-      netHari:f.netHari.value === 'manual' ? '' : f.netHari.value,jatuhTempo:f.jatuhTempo.value,dpPersen:f.dpPersen.value,
-      refPo:f.refPo.value,refDpId:f.refDpId.value,diskonPersen:f.diskonAktif.checked ? f.diskonPersen.value : '',
-      diskonHari:f.diskonHari.value,pic:f.pic.value,alamat:f.alamat.value,penandatangan:f.penandatangan.value,
-      kenaPpn:f.kenaPpn.checked,bank:f.bank.value,nomorRekening:f.nomorRekening.value,atasNama:f.atasNama.value,
-      catatan:f.catatan.value,items:st.invItems.map(i => ({itemId:i.itemId,qty:i.qty,harga:i.harga}))};
+  const data = {id:st.id,suratJalanId:st.suratJalanId,customerId:st.suratJalanId ? st.customerId : f.customerId.value === KLIEN_MANUAL ? '' : f.customerId.value,klien:st.suratJalanId ? st.klien : ambilKlienForm(form),tanggal:f.tanggal.value,skema:f.skema.value,netHari:f.netHari.value === 'manual' ? '' : f.netHari.value,jatuhTempo:f.jatuhTempo.value,dpPersen:f.dpPersen.value,refPo:f.refPo.value,refDpId:f.refDpId.value,diskonPersen:f.diskonAktif.checked ? f.diskonPersen.value : '',diskonHari:f.diskonHari.value,pic:f.pic.value,alamat:f.alamat.value,penandatangan:f.penandatangan.value,kenaPpn:f.kenaPpn.checked,tampilPpn:f.tampilPpn.value,npwp:f.npwp.value,nitku:f.nitku.value,bank:f.bank.value,nomorRekening:f.nomorRekening.value,atasNama:f.atasNama.value,catatan:f.catatan.value,items:st.invItems.map(i => ({jenis:i.jenis || 'barang',itemId:i.itemId,nama:i.nama,satuan:i.satuan,qty:i.qty,harga:i.harga}))};
   const hasil = await simpanInvoice(data);
   if (!hasil.ok) return laporkanGagal(hasil.pesan);
   if (modalState === st) tutupModal();
@@ -244,16 +225,7 @@ function bukaDetailInvoice(id) {
   const inv = cariRecord('invoices',id);
   if (!inv) return laporkanGagal('Invoice tidak ditemukan');
   const nilai = (label,v) => itemDetail(label,escapeHtml(v || '-'));
-  const grid = '<div class="detail-grid">' + nilai('Nomor',inv.noInvoice || 'DRAFT') + itemDetail('Status',badgeInvoice(inv)) +
-      nilai('Customer',inv.klien) + nilai('Tanggal',formatTanggalIndonesia(inv.tanggal)) + nilai('Skema',
-      LABEL_SKEMA_INV[skemaInvoice(inv)]) + nilai('Jatuh tempo',formatTanggalIndonesia(inv.jatuhTempo)) +
-      nilai('Syarat pembayaran',labelSyaratInvoice(inv)) + nilai('Tanggal bayar',
-      inv.tanggalBayar ? formatTanggalIndonesia(inv.tanggalBayar) : '-') + (inv.statusPembayaran === 'Lunas' ? nilai('Dibayar',
-      formatRupiah(Number(inv.grandTotal) - Number(inv.diskonDiberikan || 0)) + (inv.diskonDiberikan ? ' (diskon ' +
-      formatRupiah(inv.diskonDiberikan) + ')' : '')) : '') + nilai('Ref. Surat Jalan',inv.refSj) + nilai('Ref. Penawaran',
-      inv.refSph) + nilai('Alamat',inv.alamat) + nilai('PIC',inv.pic) + nilai('Bank',inv.bank) + nilai('Rekening',
-      inv.nomorRekening) + nilai('Atas nama',inv.atasNama) + nilai('Penandatangan',namaPenandatangan(inv.penandatangan)) +
-      nilai('Catatan',inv.catatan) + '</div>';
+  const grid = '<div class="detail-grid">' + nilai('Nomor',inv.noInvoice || 'DRAFT') + itemDetail('Status',badgeInvoice(inv)) + nilai('Customer',inv.klien) + nilai('Tanggal',formatTanggalIndonesia(inv.tanggal)) + nilai('Skema',LABEL_SKEMA_INV[skemaInvoice(inv)]) + nilai('Jatuh tempo',formatTanggalIndonesia(inv.jatuhTempo)) + nilai('Syarat pembayaran',labelSyaratInvoice(inv)) + nilai('Tanggal bayar',inv.tanggalBayar ? formatTanggalIndonesia(inv.tanggalBayar) : '-') + (inv.statusPembayaran === 'Lunas' ? nilai('Dibayar',formatRupiah(Number(inv.grandTotal) - Number(inv.diskonDiberikan || 0)) + (inv.diskonDiberikan ? ' (diskon ' + formatRupiah(inv.diskonDiberikan) + ')' : '')) : '') + nilai('Ref. Surat Jalan',inv.refSj) + nilai('Ref. Penawaran',inv.refSph) + nilai('Alamat',inv.alamat) + nilai('NPWP',inv.npwp) + nilai('NITKU',inv.nitku) + nilai('PIC',inv.pic) + nilai('Bank',inv.bank) + nilai('Rekening',inv.nomorRekening) + nilai('Atas nama',inv.atasNama) + nilai('Penandatangan',namaPenandatangan(inv.penandatangan)) + nilai('Catatan',inv.catatan) + '</div>';
   const tabel = tabelHtml([{label:'Barang'},{label:'Jumlah'},{label:'Harga',kelas:'angka'},{label:'Total',kelas:'angka'}],(inv.items || []).map(i => [escapeHtml(i.nama),escapeHtml(i.qty + ' ' + i.satuan),formatRupiah(i.harga),formatRupiah(i.total)]),'Tidak ada barang');
   bukaModal('Detail Invoice',grid + tabel + htmlTotalInvoiceDetail(inv) + aksiInvoiceHtml(inv),{jenis:'inv-detail',id:id},'besar');
 }
@@ -272,12 +244,7 @@ async function aksiTerbitInvoice(id) {
 function bukaFormLunasInvoice(id) {
   const inv = cariRecord('invoices',id);
   if (!inv || inv.status !== 'Final' || inv.statusPembayaran === 'Lunas') return laporkanGagal('Invoice belum lunas tidak ditemukan');
-  const html = '<form data-form="inv-lunas"><p>' + escapeHtml(inv.noInvoice + ' - ' + inv.klien) +
-      '</p><p>Total tagihan: <strong>' + formatRupiah(inv.grandTotal) + '</strong></p>' + infoDiskonInvoice(inv) +
-      fieldHtml('Tanggal pembayaran','<input class="input" type="date" name="tanggalBayar" required min="' +
-      escapeHtml(inv.tanggal) + '" max="' + escapeHtml(tanggalHariIni()) + '" value="' + escapeHtml(tanggalHariIni()) + '">') +
-      '<p class="info">Pastikan seluruh pembayaran sudah diterima. Status lunas belum dapat dibatalkan.</p>' +
-      kakiFormHtml('Tandai Lunas') + '</form>';
+  const html = '<form data-form="inv-lunas"><p>' + escapeHtml(inv.noInvoice + ' - ' + inv.klien) + '</p><p>Total tagihan: <strong>' + formatRupiah(inv.grandTotal) + '</strong></p>' + infoDiskonInvoice(inv) + fieldHtml('Tanggal pembayaran','<input class="input" type="date" name="tanggalBayar" required min="' + escapeHtml(inv.tanggal) + '" max="' + escapeHtml(tanggalHariIni()) + '" value="' + escapeHtml(tanggalHariIni()) + '">') + '<p class="info">Pastikan seluruh pembayaran sudah diterima. Status lunas belum dapat dibatalkan.</p>' + kakiFormHtml('Tandai Lunas') + '</form>';
   bukaModal('Konfirmasi Pembayaran',html,{jenis:'inv-lunas',id:id});
 }
 
