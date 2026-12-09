@@ -3365,6 +3365,34 @@ textarea.input {
   .prod-capacity:empty {
     display: none;
   }
+  .prod-baris {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--warna-garis);
+  }
+  .prod-baris:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .prod-baris .field:first-child {
+    margin-bottom: 12px;
+  }
+  .prod-baris .prod-capacity {
+    margin-bottom: 14px;
+  }
+  .prod-baris .prod-max[data-prod="hapus"] {
+    color: var(--warna-bahaya);
+    background: var(--warna-bahaya-latar);
+  }
+  .prod-form [data-prod="tambah"] {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    margin: 0 0 16px;
+    color: var(--warna-aksen);
+    background: var(--warna-info-latar);
+    border-color: transparent;
+  }
   .prod-opsi {
     margin: 0 0 16px;
   }
@@ -3854,4 +3882,4 @@ textarea.input {
   .crm-tab {
     margin: 12px 0;
   }
-}
+  }
