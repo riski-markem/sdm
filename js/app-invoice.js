@@ -185,7 +185,7 @@ function infoDiskonInvoice(inv) {
   if (!(Number(inv.diskonPersen) > 0)) return '';
   const batas = formatTanggalIndonesia(tambahHariIso(inv.tanggal, inv.diskonHari));
   const nominal = formatRupiah(Math.round(Number(inv.grandTotal) * Number(inv.diskonPersen) / 100));
-  return '<p class="info">Diskon bayar cepat ' + escapeHtml(inv.diskonPersen) + '% (' + nominal + ') berlaku bila dibayar sampai ' + batas + '. Diterapkan otomatis menurut tanggal pembayaran.</p>';
+  return '<p class="info">Diskon bayar cepat ' + formatAngka(inv.diskonPersen) + '% (' + nominal + ') berlaku bila dibayar sampai ' + batas + '. Diterapkan otomatis menurut tanggal pembayaran.</p>';
 }
 
 function bukaFormInvoice(opsi) {
@@ -226,7 +226,7 @@ function bukaDetailInvoice(id) {
   if (!inv) return laporkanGagal('Invoice tidak ditemukan');
   const nilai = (label,v) => itemDetail(label,escapeHtml(v || '-'));
   const grid = '<div class="detail-grid">' + nilai('Nomor',inv.noInvoice || 'DRAFT') + itemDetail('Status',badgeInvoice(inv)) + nilai('Customer',inv.klien) + nilai('Tanggal',formatTanggalIndonesia(inv.tanggal)) + nilai('Skema',LABEL_SKEMA_INV[skemaInvoice(inv)]) + nilai('Jatuh tempo',formatTanggalIndonesia(inv.jatuhTempo)) + nilai('Syarat pembayaran',labelSyaratInvoice(inv)) + nilai('Tanggal bayar',inv.tanggalBayar ? formatTanggalIndonesia(inv.tanggalBayar) : '-') + (inv.statusPembayaran === 'Lunas' ? nilai('Dibayar',formatRupiah(Number(inv.grandTotal) - Number(inv.diskonDiberikan || 0)) + (inv.diskonDiberikan ? ' (diskon ' + formatRupiah(inv.diskonDiberikan) + ')' : '')) : '') + nilai('Ref. Surat Jalan',inv.refSj) + nilai('Ref. Penawaran',inv.refSph) + nilai('Alamat',inv.alamat) + nilai('NPWP',inv.npwp) + nilai('NITKU',inv.nitku) + nilai('PIC',inv.pic) + nilai('Bank',inv.bank) + nilai('Rekening',inv.nomorRekening) + nilai('Atas nama',inv.atasNama) + nilai('Penandatangan',namaPenandatangan(inv.penandatangan)) + nilai('Catatan',inv.catatan) + '</div>';
-  const tabel = tabelHtml([{label:'Barang'},{label:'Jumlah'},{label:'Harga',kelas:'angka'},{label:'Total',kelas:'angka'}],(inv.items || []).map(i => [escapeHtml(i.nama),escapeHtml(i.qty + ' ' + i.satuan),formatRupiah(i.harga),formatRupiah(i.total)]),'Tidak ada barang');
+  const tabel = tabelHtml([{label:'Barang'},{label:'Jumlah'},{label:'Harga',kelas:'angka'},{label:'Total',kelas:'angka'}],(inv.items || []).map(i => [escapeHtml(i.nama),escapeHtml(formatAngka(i.qty) + ' ' + i.satuan),formatRupiah(i.harga),formatRupiah(i.total)]),'Tidak ada barang');
   bukaModal('Detail Invoice',grid + tabel + htmlTotalInvoiceDetail(inv) + aksiInvoiceHtml(inv),{jenis:'inv-detail',id:id},'besar');
 }
 
