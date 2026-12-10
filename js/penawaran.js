@@ -28,8 +28,8 @@ function escapeHtml(nilai) {
 }
 
 function formatRupiah(angka) {
-  const bulat = Math.round(Number(angka) || 0);
-  return 'Rp ' + String(bulat).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const nilai = Math.round((Number(angka) || 0) * 100) / 100;
+  return 'Rp ' + nilai.toLocaleString('id-ID', { minimumFractionDigits: Number.isInteger(nilai) ? 0 : 2, maximumFractionDigits: 2 });
 }
 
 function parseTanggalIso(iso) {
@@ -249,7 +249,7 @@ function renderLembarPenawaran(q) {
     return '<tr>' +
       '<td class="kolom-no">' + (idx + 1) + '</td>' +
       '<td>' + escapeHtml(item.nama) + '</td>' +
-      '<td class="kolom-angka">' + escapeHtml(item.qty) + '</td>' +
+      '<td class="kolom-angka">' + formatAngka(item.qty) + '</td>' +
       '<td>' + escapeHtml(item.satuan) + '</td>' +
       '<td class="kolom-uang">' + formatRupiah(item.harga) + '</td>' +
       '<td class="kolom-uang">' + formatRupiah(item.total) + '</td>' +
