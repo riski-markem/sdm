@@ -1,4 +1,4 @@
-const VERSI_CACHE = 'sdm-operasional-v7-11';
+const VERSI_CACHE = 'sdm-operasional-v7-12';
 const HOST_SDK = 'www.gstatic.com';
 
 const FILE_INTI = [
@@ -16,6 +16,8 @@ const FILE_INTI = [
   './js/servis.js',
   './js/bagikan.js',
   './js/invoice.js',
+  './js/keuangan.js',
+  './js/data-riwayat.js',
   './js/app-inti.js',
   './js/app-beranda.js',
   './js/app-stok.js',
@@ -26,6 +28,7 @@ const FILE_INTI = [
   './js/app-servis.js',
   './js/app-customer.js',
   './js/app-bagikan.js',
+  './js/app-keuangan.js',
   './js/app-mulai.js',
   './assets/logo-cv.png',
   './assets/ttd-yudi.png',
