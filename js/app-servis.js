@@ -46,7 +46,7 @@ function bukaDetailLks(id) {
         l.alamat],['Lokasi kerja',l.lokasi],['Unit / mesin',l.unitMesin],['Serial number',l.serialUnit],['Keluhan',
         l.keluhan],['Temuan',l.temuan],['Tindakan',l.tindakan],['Kondisi akhir',l.statusAkhir],['Rekomendasi',
         l.rekomendasi],['Jadwal tindak lanjut',l.tanggalTindakLanjut?formatTanggalIndonesia(l.tanggalTindakLanjut):'']];
-  const parts=(l.partDipakai||[]).map(x=>'<div class="lks-detail-part"><span>'+escapeHtml(x.nama||namaItem(x.itemId))+'</span><strong>'+escapeHtml(x.qty)+' '+escapeHtml(x.satuan||'')+'</strong></div>').join('');
+  const parts=(l.partDipakai||[]).map(x=>'<div class="lks-detail-part"><span>'+escapeHtml(x.nama||namaItem(x.itemId))+'</span><strong>'+formatAngka(x.qty)+' '+escapeHtml(x.satuan||'')+'</strong></div>').join('');
   bukaModal('Detail Laporan Servis','<div class="lks-detail"><div class="doc-form-intro"><strong>'+escapeHtml(l.klien)
       +'</strong><div>'+escapeHtml(l.noLaporan||'DRAFT')+' '+badgeStatus(l.status)+' '+lksFollowBadge(l)+'</div></div><dl>'
       +fields.map(([label,val])=>'<dt>'+label+'</dt><dd>'+escapeHtml(val||'-')+'</dd>').join('')+'</dl><h3>Sparepart dipakai</h3>'
