@@ -267,7 +267,7 @@ function renderLembarLaporanServis(lap) {
     return '<tr>' +
       '<td class="kolom-no">' + (idx + 1) + '</td>' +
       '<td>' + escapeHtml(item.nama) + '</td>' +
-      '<td class="kolom-angka">' + escapeHtml(item.qty) + '</td>' +
+      '<td class="kolom-angka">' + formatAngka(item.qty) + '</td>' +
       '<td>' + escapeHtml(item.satuan) + '</td>' +
       '</tr>';
   }).join('');
