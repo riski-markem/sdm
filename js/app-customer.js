@@ -11,7 +11,7 @@ function teksHariLalu(hari) {
 function htmlTren(tren) {
   if (tren.persen === null) return '-';
   const tanda = tren.persen > 0 ? '+' : '';
-  return '<span class="' + (tren.menurun ? 'teks-bahaya' : '') + '">' + tanda + tren.persen + '%</span>' +
+  return '<span class="' + (tren.menurun ? 'teks-bahaya' : '') + '">' + tanda + formatAngka(tren.persen) + '%</span>' +
     '<div class="sub">' + formatAngka(tren.sekarang) + ' vs ' + formatAngka(tren.sebelumnya) + '</div>';
 }
 
@@ -20,7 +20,7 @@ function crmTrend(tren) {
   const max=Math.max(tren.sekarang,tren.sebelumnya,1);
   const bar=(label,n)=>'<div class="crm-bar-row"><span>'+label+'</span><div class="crm-bar-track"><i style="width:'+Math.max(0,Math.min(100,n/max*100))+'%"></i></div><strong>'+formatAngka(n)+'</strong></div>';
   return '<div class="crm-trend"><div class="crm-trend-title"><span>Tren volume cairan</span><strong class="'
-    +(tren.menurun?'teks-bahaya':'')+'">'+(tren.persen===null?'Tanpa pembanding':(tren.persen>0?'+':'')+tren.persen
+    +(tren.menurun?'teks-bahaya':'')+'">'+(tren.persen===null?'Tanpa pembanding':(tren.persen>0?'+':'')+formatAngka(tren.persen)
       +'%')+'</strong></div>'+bar('90 hari ini',tren.sekarang)+bar('90 hari lalu',tren.sebelumnya)+'</div>';
 }
 function crmChip(label, status, tren, jumlah) {
@@ -127,7 +127,7 @@ function bukaDetailCustomer(id, tab) {
       htmlTombol('Cetak', 'sph-cetak', { id: q.id }, kecil));
   }), 'Belum ada penawaran');
   const orderList = list(orders.slice(0, 10).map(function (o) {
-    return entry(escapeHtml(o.noSj || '-'), crmDate(o.tanggal), escapeHtml((o.items || []).map(function (i) { return i.nama + ' × ' + i.qty; }).join(', ')),
+    return entry(escapeHtml(o.noSj || '-'), crmDate(o.tanggal), escapeHtml((o.items || []).map(function (i) { return i.nama + ' × ' + formatAngka(i.qty); }).join(', ')),
       htmlTombol('Cetak ulang', 'sj-cetak', { id: o.id }, kecil));
   }), 'Belum ada Surat Jalan final');
   const invoiceList = list(invoices.slice(0, 10).map(function (i) {
