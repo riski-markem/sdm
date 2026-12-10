@@ -27,7 +27,7 @@ function skemaInvoice(inv) {
 function labelSyaratInvoice(inv) {
   const net = inv.netHari;
   if (net === null || net === undefined || net === '') return '';
-  if (Number(inv.diskonPersen) > 0) return inv.diskonPersen + '/' + inv.diskonHari + ', Net ' + net;
+  if (Number(inv.diskonPersen) > 0) return formatAngka(inv.diskonPersen) + '/' + inv.diskonHari + ', Net ' + net;
   return Number(net) === 0 ? 'Tunai' : 'NET ' + net;
 }
 
@@ -334,7 +334,7 @@ function catatanDiskonInvoice(inv) {
   if (!(Number(inv.diskonPersen) > 0)) return '';
   const batas = formatTanggalIndonesia(tambahHariIso(inv.tanggal, inv.diskonHari));
   const nominal = formatRupiah(Math.round(Number(inv.grandTotal) * Number(inv.diskonPersen) / 100));
-  return '<p class="keterangan">Syarat pembayaran ' + escapeHtml(labelSyaratInvoice(inv)) + ': potongan ' + escapeHtml(inv.diskonPersen) + '% (' + nominal + ') apabila dilunasi paling lambat ' + batas + '. Setelah tanggal tersebut, pembayaran penuh paling lambat ' + formatTanggalIndonesia(inv.jatuhTempo) + '.</p>';
+  return '<p class="keterangan">Syarat pembayaran ' + escapeHtml(labelSyaratInvoice(inv)) + ': potongan ' + formatAngka(inv.diskonPersen) + '% (' + nominal + ') apabila dilunasi paling lambat ' + batas + '. Setelah tanggal tersebut, pembayaran penuh paling lambat ' + formatTanggalIndonesia(inv.jatuhTempo) + '.</p>';
 }
 
 function renderLembarInvoice(inv) {
@@ -345,7 +345,7 @@ function renderLembarInvoice(inv) {
   let nomor = 0;
   const barisItem = function (item) {
     nomor += 1;
-    return '<tr><td class="kolom-no">' + nomor + '</td><td>' + escapeHtml(item.nama) + '</td><td class="kolom-angka">' + escapeHtml(item.qty) + '</td><td>' + escapeHtml(item.satuan) + '</td><td class="kolom-uang">' + formatRupiah(item.harga) + '</td><td class="kolom-uang">' + formatRupiah(item.total) + '</td></tr>';
+    return '<tr><td class="kolom-no">' + nomor + '</td><td>' + escapeHtml(item.nama) + '</td><td class="kolom-angka">' + formatAngka(item.qty) + '</td><td>' + escapeHtml(item.satuan) + '</td><td class="kolom-uang">' + formatRupiah(item.harga) + '</td><td class="kolom-uang">' + formatRupiah(item.total) + '</td></tr>';
   };
   const kelompok = function (judul) { return '<tr><td colspan="6"><strong>' + judul + '</strong></td></tr>'; };
   const baris = jasa.length
