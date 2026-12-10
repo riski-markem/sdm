@@ -134,3 +134,28 @@ function getMasterItemsAwal() {
 function getBomRecipesAwal() {
   return JSON.parse(JSON.stringify(BOM_RECIPES_AWAL));
 }
+
+const SIFAT_BIAYA = ['tetap', 'variabel', 'insidentil'];
+
+const KATEGORI_BIAYA_AWAL = [
+  { id: 'BY-01', nama: 'Gaji Karyawan COODING 1', jenis: 'biaya', kelompok: 'operasional', sifat: 'tetap', nominalTetap: 15000000, perluPersetujuan: false, aktif: true },
+  { id: 'BY-02', nama: 'Gaji Karyawan', jenis: 'biaya', kelompok: 'operasional', sifat: 'tetap', nominalTetap: 2000000, perluPersetujuan: false, aktif: true },
+  { id: 'BY-03', nama: 'Sewa Kendaraan', jenis: 'biaya', kelompok: 'operasional', sifat: 'tetap', nominalTetap: 3900000, perluPersetujuan: false, aktif: true },
+  { id: 'BY-04', nama: 'Beban Tunjangan Kesehatan', jenis: 'biaya', kelompok: 'operasional', sifat: 'tetap', nominalTetap: -285000, perluPersetujuan: false, aktif: true },
+  { id: 'BY-05', nama: 'Komisi Sales COODING', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-06', nama: 'Biaya Perjalanan Dinas COODING', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-07', nama: 'Biaya Ekspedisi COODING', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-08', nama: 'Biaya Peralatan COODING', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-09', nama: 'Biaya Direksi COODING', jenis: 'biaya', kelompok: 'operasional', sifat: 'insidentil', nominalTetap: null, perluPersetujuan: true, aktif: true },
+  { id: 'BY-10', nama: 'Biaya Administrasi Bank', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-11', nama: 'Biaya Bensin / Tol / Parkir', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-12', nama: 'Biaya Lain-lain', jenis: 'biaya', kelompok: 'lain', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-13', nama: 'Gaji Karyawan COODING 2', jenis: 'biaya', kelompok: 'operasional', sifat: 'tetap', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-14', nama: 'Biaya Makan / Minum COODING', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'BY-15', nama: 'Biaya Perbaikan Peralatan Kantor', jenis: 'biaya', kelompok: 'operasional', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true },
+  { id: 'PD-01', nama: 'Pendapatan Lain-lain', jenis: 'pendapatan', kelompok: 'lain', sifat: 'variabel', nominalTetap: null, perluPersetujuan: false, aktif: true }
+];
+
+function getKategoriBiayaAwal() {
+  return JSON.parse(JSON.stringify(KATEGORI_BIAYA_AWAL));
+}
