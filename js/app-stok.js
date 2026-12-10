@@ -24,7 +24,8 @@ function shellStok() {
   return '<div class="stok-atas"><div class="inv-search">' + uiIcon('search') +
     '<input type="search" class="input" aria-label="Cari kode, nama atau seri barang" placeholder="Cari barang…" data-filter="stok-cari" value="' + escapeHtml(st.cari) + '"></div>' +
     '<button type="button" class="tombol tombol-utama stok-tambah" data-aksi="barang-baru" aria-label="Tambah barang">' + uiIcon('plus') + '<span>Tambah</span></button></div>' +
-    '<div class="stok-chip-baris">' + chip + '</div><div id="isi-stok"></div>';
+    '<div class="stok-chip-baris">' + chip +
+    '<button type="button" class="stok-chip" style="margin-left:auto" data-aksi="keu-pembelian-baru">+ Pembelian</button></div><div id="isi-stok"></div>';
 }
 
 function barisStok(item) {
