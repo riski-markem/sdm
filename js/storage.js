@@ -7,7 +7,7 @@ const FIREBASE_CONFIG = {
 };
 
 const ROOT_PATH = 'operasionalCv2';
-const KOLEKSI_DATA = ['masterItems', 'bomRecipes', 'productionLogs', 'quotations', 'deliveryOrders', 'customers', 'serviceReports', 'followUps', 'invoices'];
+const KOLEKSI_DATA = ['masterItems', 'bomRecipes', 'productionLogs', 'quotations', 'deliveryOrders', 'customers', 'serviceReports', 'followUps', 'invoices', 'expenseCategories', 'purchases', 'expenses', 'monthlyClosings'];
 
 const dataApp = {
   masterItems: [],
@@ -18,7 +18,11 @@ const dataApp = {
   customers: [],
   serviceReports: [],
   followUps: [],
-  invoices: []
+  invoices: [],
+  expenseCategories: [],
+  purchases: [],
+  expenses: [],
+  monthlyClosings: []
 };
 
 let firebaseDb = null;
@@ -106,8 +110,24 @@ async function pastikanDataAwal() {
   return true;
 }
 
+async function pastikanKategoriBiaya() {
+  const bendera = await refData('meta/seededKeuangan').once('value');
+  if (bendera.val()) return false;
+  const snap = await refData('expenseCategories').once('value');
+  const pembaruan = {};
+  if (!snap.exists()) {
+    getKategoriBiayaAwal().forEach(function (kategori) {
+      pembaruan['expenseCategories/' + kategori.id] = kategori;
+    });
+  }
+  pembaruan['meta/seededKeuangan'] = true;
+  await refData().update(bersihkanData(pembaruan));
+  return true;
+}
+
 async function muatSemuaData() {
   await pastikanDataAwal();
+  await pastikanKategoriBiaya();
   const snap = await refData().once('value');
   const root = snap.val() || {};
   KOLEKSI_DATA.forEach(function (nama) {
