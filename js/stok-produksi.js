@@ -3,7 +3,7 @@ function bulatkan3(angka) {
 }
 
 function formatAngka(angka) {
-  return String(bulatkan3(angka));
+  return bulatkan3(angka).toLocaleString('id-ID', { maximumFractionDigits: 3 });
 }
 
 function tanggalHariIni() {
