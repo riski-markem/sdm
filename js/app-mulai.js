@@ -15,7 +15,8 @@ function renderTab() {
     stok: ['Manajemen Stok', 'Cari dan kelola inventaris barang'],
     produksi: ['Produksi', 'Kelola produksi, repacking, dan riwayat'],
     dokumen: ['Dokumen', 'Penawaran, surat jalan, laporan servis, dan invoice'],
-    customer: ['Customer', 'Pantau pelanggan dan tindak lanjut']
+    customer: ['Customer', 'Pantau pelanggan dan tindak lanjut'],
+    keuangan: ['Keuangan', 'Laba rugi, pembelian, dan biaya']
   }[uiState.tab];
   konten.innerHTML = '<div class="page-heading"><div><h1>' + escapeHtml(meta[0]) + '</h1><p>' + escapeHtml(meta[1]) + '</p></div></div>' + view.shell();
   view.isi();
@@ -317,6 +318,12 @@ const FORM = {
   customer: simpanFormCustomer,
   followup: simpanFormFollowUp
 };
+
+if (typeof AKSI_KEUANGAN !== 'undefined') {
+  Object.assign(AKSI, AKSI_KEUANGAN);
+  Object.assign(FORM, FORM_KEUANGAN);
+  TAB_VIEW.keuangan = { shell: shellKeuangan, isi: isiKeuangan };
+}
 
 const FILTER = {
   'dok-cari': function (el) { uiState.dokumen.cari = el.value; },
