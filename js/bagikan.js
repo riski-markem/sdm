@@ -106,14 +106,15 @@ function cariTeleponDokumen(dokumen, jenis) {
   return customer ? normalisasiTelepon(customer.telepon) : '';
 }
 
-function getDokumenBagikan(jenis, id) {
+function getDokumenBagikan(jenis, id, opsi) {
   const def = JENIS_BAGIKAN[jenis];
   if (!def) return { ok: false, pesan: 'Jenis dokumen tidak dikenal' };
   const record = cariRecord(def.koleksi, id);
   if (!record) return { ok: false, pesan: def.judul + ' tidak ditemukan' };
-  if (!def.layak(record)) return { ok: false, pesan: def.judul + ' belum diterbitkan' };
+  const draf = !!(opsi && opsi.draf) && jenis === 'sj' && record.status === 'Draft';
+  if (!draf && !def.layak(record)) return { ok: false, pesan: def.judul + ' belum diterbitkan' };
 
-  const nomor = def.nomor(record);
+  const nomor = draf ? 'DRAFT' : def.nomor(record);
   const klien = record.klien || '';
   const penanda = namaPenandatangan(jenis === 'inv' ? idPenandatanganAman(record.penandatangan) : record.penandatangan);
   const penutup = (penanda ? penanda + '\n' : '') + PROFIL_PERUSAHAAN.nama;
