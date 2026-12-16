@@ -4,8 +4,12 @@ const PENANDATANGAN = [
 ];
 
 const PENANDATANGAN_DEFAULT = 'yudi';
-const LEBAR_HALAMAN_PX = 794;
-const TINGGI_HALAMAN_PX = 1123;
+const UKURAN_HALAMAN = {
+  a4: { lebarMm: 210, tinggiMm: 297, lebarPx: 794, tinggiPx: 1123, paddingPx: '57px 57px 68px' },
+  sj: { lebarMm: 137, tinggiMm: 218, lebarPx: 518, tinggiPx: 824, paddingPx: '30px' }
+};
+const LEBAR_HALAMAN_PX = UKURAN_HALAMAN.a4.lebarPx;
+const TINGGI_HALAMAN_PX = UKURAN_HALAMAN.a4.tinggiPx;
 const BATAS_TUNGGU_GAMBAR_MS = 4000;
 const PANJANG_MAKS_NAMA_FILE = 120;
 
@@ -135,6 +139,10 @@ function getDokumenBagikan(jenis, id) {
   };
 }
 
+function ukuranHalaman(jenis) {
+  return UKURAN_HALAMAN[jenis] || UKURAN_HALAMAN.a4;
+}
+
 function muatCssCetak() {
   if (!cssCetakJanji) {
     cssCetakJanji = fetch('css/print.css')
@@ -157,21 +165,21 @@ function muatCssCetak() {
   return cssCetakJanji;
 }
 
-function susunHalamanDokumen(html, css, pratinjau) {
+function susunHalamanDokumen(html, css, pratinjau, ukuran) {
   const latar = pratinjau
     ? 'body{background:#d9dde3;padding:16px 0}#area-cetak{margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18)}'
     : 'body{background:#fff}';
   return '<!doctype html><html><head><meta charset="utf-8">' +
     '<style>' + css +
     'html,body{margin:0}' +
-    '#area-cetak{display:block;box-sizing:border-box;width:' + LEBAR_HALAMAN_PX + 'px;min-height:' + TINGGI_HALAMAN_PX +
-    'px;padding:57px 57px 68px}' + latar + '</style></head>' +
+    '#area-cetak{display:block;box-sizing:border-box;width:' + ukuran.lebarPx + 'px;min-height:' + ukuran.tinggiPx +
+    'px;padding:' + ukuran.paddingPx + '}' + latar + '</style></head>' +
     '<body><div id="area-cetak">' + html + '</div></body></html>';
 }
 
 function buatHalamanPratinjau(dok) {
   return muatCssCetak().then(function (css) {
-    return susunHalamanDokumen(dok.html, css, true);
+    return susunHalamanDokumen(dok.html, css, true, ukuranHalaman(dok.jenis));
   });
 }
 
@@ -187,7 +195,7 @@ function tungguGambarDokumen(doc) {
   return Promise.race([Promise.all(tunggu), batas]);
 }
 
-async function buatPdfDariHtml(html) {
+async function buatPdfDariHtml(html, ukuran) {
   if (!window.html2canvas || !window.jspdf) {
     throw new Error('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.');
   }
@@ -195,11 +203,11 @@ async function buatPdfDariHtml(html) {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
-  frame.style.cssText = 'position:fixed;left:-10000px;top:0;border:0;width:' + LEBAR_HALAMAN_PX + 'px;height:' + TINGGI_HALAMAN_PX + 'px';
+  frame.style.cssText = 'position:fixed;left:-10000px;top:0;border:0;width:' + ukuran.lebarPx + 'px;height:' + ukuran.tinggiPx + 'px';
   const dimuat = new Promise(function (selesai) {
     frame.addEventListener('load', selesai, { once: true });
   });
-  frame.srcdoc = susunHalamanDokumen(html, css, false);
+  frame.srcdoc = susunHalamanDokumen(html, css, false, ukuran);
   document.body.appendChild(frame);
   try {
     await dimuat;
@@ -210,11 +218,11 @@ async function buatPdfDariHtml(html) {
       scale: 2,
       backgroundColor: '#ffffff',
       useCORS: true,
-      windowWidth: LEBAR_HALAMAN_PX
+      windowWidth: ukuran.lebarPx
     });
-    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-    const lebarMm = 210;
-    const tinggiMm = 297;
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [ukuran.lebarMm, ukuran.tinggiMm], orientation: 'portrait' });
+    const lebarMm = ukuran.lebarMm;
+    const tinggiMm = ukuran.tinggiMm;
     const tinggiGambar = kanvas.height * lebarMm / kanvas.width;
     const gambar = kanvas.toDataURL('image/jpeg', 0.92);
     let sisa = tinggiGambar;
@@ -237,7 +245,7 @@ function siapkanPdfDokumen(dok) {
   if (cachePdf.kunci === dok.html && cachePdf.janji) return cachePdf.janji;
   cachePdf.kunci = dok.html;
   cachePdf.file = null;
-  const janji = buatPdfDariHtml(dok.html).then(function (blob) {
+  const janji = buatPdfDariHtml(dok.html, ukuranHalaman(dok.jenis)).then(function (blob) {
     const file = new File([blob], dok.namaFile, { type: 'application/pdf' });
     if (cachePdf.janji === janji) cachePdf.file = file;
     return file;
