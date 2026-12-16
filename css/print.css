@@ -9,6 +9,11 @@
   margin: 15mm 15mm 18mm;
 }
 
+@page surat-jalan {
+  size: 137mm 218mm;
+  margin: 8mm;
+}
+
 @media print {
   * {
     -webkit-print-color-adjust: exact;
@@ -404,5 +409,80 @@
     border-bottom: 1px solid #000;
     padding-bottom: 2px;
     margin-bottom: 3px;
+  }
+
+  .lembar-sj {
+    page: surat-jalan;
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+
+  .lembar-sj .kop-surat {
+    gap: 10px;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+
+  .lembar-sj .kop-logo {
+    width: 110px;
+  }
+
+  .lembar-sj .kop-teks {
+    font-size: 7.5pt;
+    line-height: 1.3;
+  }
+
+  .lembar-sj .judul-dokumen {
+    margin-bottom: 8px;
+    font-size: 12pt;
+  }
+
+  .lembar-sj .meta-dokumen {
+    margin-bottom: 8px;
+  }
+
+  .lembar-sj .meta-dokumen td:first-child {
+    width: 90px;
+  }
+
+  .lembar-sj .tujuan-dokumen {
+    margin-bottom: 8px;
+  }
+
+  .lembar-sj p {
+    margin: 0 0 6px;
+  }
+
+  .lembar-sj .tabel-cetak {
+    margin: 4px 0 8px;
+    font-size: 8.5pt;
+  }
+
+  .lembar-sj .tabel-cetak th,
+  .lembar-sj .tabel-cetak td {
+    padding: 3px 5px;
+  }
+
+  .lembar-sj .tabel-cetak .kolom-angka {
+    width: 44px;
+  }
+
+  .lembar-sj .blok-ttd {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .lembar-sj .ttd-ruang {
+    height: 52px;
+  }
+
+  .lembar-sj .ttd-gambar {
+    max-width: 100px;
+    max-height: 48px;
+  }
+
+  .lembar-sj .ttd-nama {
+    min-width: 0;
+    font-size: 8.5pt;
   }
 }
