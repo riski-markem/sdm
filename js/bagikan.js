@@ -6,7 +6,7 @@ const PENANDATANGAN = [
 const PENANDATANGAN_DEFAULT = 'yudi';
 const UKURAN_HALAMAN = {
   a4: { lebarMm: 210, tinggiMm: 297, lebarPx: 794, tinggiPx: 1123, paddingPx: '57px 57px 68px' },
-  sj: { lebarMm: 137, tinggiMm: 218, lebarPx: 518, tinggiPx: 824, paddingPx: '30px' }
+  sj: { lebarMm: 218, tinggiMm: 137, lebarPx: 824, tinggiPx: 518, paddingPx: '23px 30px' }
 };
 const LEBAR_HALAMAN_PX = UKURAN_HALAMAN.a4.lebarPx;
 const TINGGI_HALAMAN_PX = UKURAN_HALAMAN.a4.tinggiPx;
@@ -221,7 +221,7 @@ async function buatPdfDariHtml(html, ukuran) {
       useCORS: true,
       windowWidth: ukuran.lebarPx
     });
-    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [ukuran.lebarMm, ukuran.tinggiMm], orientation: 'portrait' });
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [ukuran.lebarMm, ukuran.tinggiMm], orientation: ukuran.lebarMm > ukuran.tinggiMm ? 'landscape' : 'portrait' });
     const lebarMm = ukuran.lebarMm;
     const tinggiMm = ukuran.tinggiMm;
     const tinggiGambar = kanvas.height * lebarMm / kanvas.width;
@@ -300,4 +300,4 @@ function bagikanDokumen(dok, saluran) {
   }
   window.open('https://wa.me/' + dok.telepon + '?text=' + encodeURIComponent(dok.teksWa), '_blank', 'noopener');
   return Promise.resolve({ ok: true, pesan: 'File ' + file.name + ' diunduh. Lampirkan ke chat WhatsApp yang terbuka.' });
-}
+      }
