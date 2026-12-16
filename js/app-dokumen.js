@@ -20,6 +20,7 @@ function aksiSuratJalanHtml(sj) {
   const aksi = [];
   if (sj.status === 'Draft') {
     aksi.push(htmlTombol('Terbitkan & Cetak', 'sj-terbit', { id: sj.id }, kecil + ' tombol-utama'));
+    aksi.push(htmlTombol('Pratinjau', 'bagikan-langsung', { jenis: 'sj', id: sj.id, saluran: 'pratinjau', draf: '1' }, kecil));
     aksi.push(htmlTombol('Ubah', 'sj-ubah', { id: sj.id }, kecil));
     aksi.push(htmlTombol('Hapus', 'sj-hapus', { id: sj.id }, kecil + ' tombol-bahaya'));
   } else {
@@ -340,4 +341,4 @@ async function aksiTerbitSuratJalan(id) {
   tampilkanToast('Surat Jalan ' + hasil.data.noSj + ' diterbitkan', 'ok');
   segarkanTab();
   bukaModalBagikan('sj', id);
-}
+    }
