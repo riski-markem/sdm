@@ -57,7 +57,7 @@ function htmlAksiBagikan(jenis, id) {
 
 async function bagikanLangsung(el) {
   const saluran = el.dataset.saluran;
-  const hasil = getDokumenBagikan(el.dataset.jenis, el.dataset.id);
+  const hasil = getDokumenBagikan(el.dataset.jenis, el.dataset.id, { draf: el.dataset.draf === '1' });
   if (!hasil.ok) return laporkanGagal(hasil.pesan);
   const dok = hasil.data;
   const pratinjau = saluran === 'pratinjau';
