@@ -1,13 +1,14 @@
-function aturSkalaPratinjau() {
+function aturSkalaPratinjau(jenis) {
   const kertas = document.querySelector('.bagikan-kertas');
   const bingkai = document.querySelector('.bagikan-bingkai');
   if (!kertas || !bingkai) return;
-  const skala = Math.min(1, kertas.clientWidth / LEBAR_HALAMAN_PX);
-  bingkai.style.width = LEBAR_HALAMAN_PX + 'px';
-  bingkai.style.height = TINGGI_HALAMAN_PX + 'px';
+  const ukuran = ukuranHalaman(jenis);
+  const skala = Math.min(1, kertas.clientWidth / ukuran.lebarPx);
+  bingkai.style.width = ukuran.lebarPx + 'px';
+  bingkai.style.height = ukuran.tinggiPx + 'px';
   bingkai.style.transformOrigin = 'top left';
   bingkai.style.transform = 'scale(' + skala + ')';
-  kertas.querySelector('.bagikan-skala').style.height = Math.round(TINGGI_HALAMAN_PX * skala) + 'px';
+  kertas.querySelector('.bagikan-skala').style.height = Math.round(ukuran.tinggiPx * skala) + 'px';
 }
 
 async function bukaModalBagikan(jenis, id) {
@@ -32,7 +33,7 @@ async function bukaModalBagikan(jenis, id) {
     '</div>' +
     '<div class="modal-kaki">' + htmlTombol('Tutup', 'tutup-modal') + '</div>';
   bukaModal(dok.judul + ' Diterbitkan', html, { jenis: 'bagikan', dok: dok }, 'besar');
-  aturSkalaPratinjau();
+  aturSkalaPratinjau(dok.jenis);
   const tombol = document.querySelectorAll('.bagikan-aksi button');
   tombol.forEach(function (b) { b.disabled = true; });
   const status = elById('bagikan-status');
