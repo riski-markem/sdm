@@ -1,0 +1,135 @@
+@media screen {
+  .prod-form {
+    display: block;
+    max-width: 560px;
+    margin: 0 0 16px;
+  }
+  .prod-form .panel {
+    padding: 16px;
+  }
+  .prod-form .field {
+    margin-bottom: 16px;
+  }
+  .prod-qty-row {
+    margin-bottom: 8px;
+  }
+  .prod-qty-row .field {
+    margin: 0;
+  }
+  .prod-max {
+    min-height: 46px;
+    padding: 0 16px;
+  }
+  .prod-capacity {
+    display: block;
+    margin: 0 0 16px;
+    padding: 0;
+    background: none;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--warna-teks-redup);
+  }
+  .prod-capacity:empty {
+    display: none;
+  }
+  .prod-baris {
+    padding: 14px 0 0;
+    border-top: 1px solid var(--warna-garis);
+  }
+  .prod-baris:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .prod-baris .field:first-child {
+    margin-bottom: 12px;
+  }
+  .prod-baris .prod-capacity {
+    margin-bottom: 14px;
+  }
+  .prod-baris .prod-max[data-prod="hapus"] {
+    color: var(--warna-bahaya);
+    background: var(--warna-bahaya-latar);
+  }
+  .prod-form [data-prod="tambah"] {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    margin: 0 0 16px;
+    color: var(--warna-aksen);
+    background: var(--warna-info-latar);
+    border-color: transparent;
+  }
+  .prod-opsi {
+    margin: 0 0 16px;
+  }
+  .prod-opsi summary,
+  .prod-rincian summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--warna-aksen);
+    list-style: none;
+    cursor: pointer;
+  }
+  .prod-opsi summary::-webkit-details-marker,
+  .prod-rincian summary::-webkit-details-marker {
+    display: none;
+  }
+  .prod-opsi summary::after,
+  .prod-rincian summary::after {
+    content: "+";
+    margin-left: 8px;
+    font-size: 1.1rem;
+  }
+  .prod-opsi[open] summary::after,
+  .prod-rincian[open] summary::after {
+    content: "\2212";
+  }
+  .prod-opsi[open] .field {
+    margin-top: 4px;
+  }
+  .prod-preview {
+    margin-bottom: 16px;
+  }
+  .prod-hint {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--warna-teks-redup);
+  }
+  .prod-preview .prod-result {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+  }
+  .prod-preview > .prod-material {
+    margin-top: 8px;
+  }
+  .prod-rincian {
+    margin-top: 8px;
+  }
+  .prod-rincian .prod-material {
+    margin-top: 8px;
+  }
+  .prod-simpan {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .prod-riwayat-tautan {
+    display: flex;
+    width: 100%;
+    max-width: 560px;
+    min-height: 46px;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+    color: var(--warna-aksen);
+    box-shadow: none;
+  }
+}

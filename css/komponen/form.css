@@ -1,0 +1,144 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--warna-teks-redup);
+}
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--warna-teks);
+  background: #fff;
+  border: 1px solid #c5cdd8;
+  border-radius: 8px;
+}
+textarea.input {
+  resize: vertical;
+  min-height: 40px;
+}
+.input:focus {
+  outline: 2px solid rgba(47, 111, 179, 0.35);
+  border-color: var(--warna-aksen);
+}
+.input:disabled {
+  background: var(--warna-netral-latar);
+}
+.output {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-weight: 600;
+  background: var(--warna-netral-latar);
+  border-radius: 8px;
+}
+.baris-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.info-baris {
+  padding: 8px 12px;
+  background: var(--warna-netral-latar);
+  border-radius: 8px;
+}
+.info {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  color: var(--warna-info);
+  background: var(--warna-info-latar);
+  border-radius: 8px;
+}
+.peringatan {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  color: #6f4500;
+  background: var(--warna-peringatan-latar);
+  border: 1px solid #f0d594;
+  border-radius: 8px;
+}
+.peringatan ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.teks-bahaya {
+  color: var(--warna-bahaya);
+  font-weight: 700;
+}
+.tabel-bungkus {
+  overflow-x: auto;
+}
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.tabel th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--warna-teks-redup);
+  background: #f6f8fb;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--warna-garis);
+  white-space: nowrap;
+}
+.tabel td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #eceff4;
+  vertical-align: top;
+}
+.tabel tbody tr:hover {
+  background: #fafbfd;
+}
+.tabel .angka {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tabel .aksi {
+  white-space: nowrap;
+}
+.sub {
+  font-size: 0.8rem;
+  color: var(--warna-teks-redup);
+}
+.kosong {
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--warna-teks-redup);
+}
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge-netral {
+  color: #46515f;
+  background: var(--warna-netral-latar);
+}
+.badge-info {
+  color: var(--warna-info);
+  background: var(--warna-info-latar);
+}
+.badge-ok {
+  color: var(--warna-ok);
+  background: var(--warna-ok-latar);
+}
+.badge-bahaya {
+  color: var(--warna-bahaya);
+  background: var(--warna-bahaya-latar);
+}

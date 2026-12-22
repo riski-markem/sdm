@@ -1,0 +1,96 @@
+.dok-status-list .badge-info {
+  background: #eaf2ff;
+  color: #214f9a;
+}
+.dok-status-list .badge-netral {
+  background: #eef1f6;
+  color: #4b5970;
+}
+.dok-status-list .badge {
+  text-align: center;
+  padding-inline: 7px;
+}
+.status-koneksi:before {
+  margin-right: 5px;
+}
+#crm-summary .dok-chip-baris,
+.crm-tab {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+#crm-summary .dok-chip,
+.stok-chip-baris .stok-chip {
+  font-size: 13px;
+  border-radius: 9px;
+}
+#isi-keuangan .keu-lap-nilai {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.keu-lap-baris {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px;
+}
+.keu-status + .kartu:has(> p) {
+  padding: 12px 14px;
+}
+.keu-status + .kartu > p {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .app-brand-icon {
+    display: block;
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .status-koneksi:before {
+    margin: 0;
+  }
+  #crm-summary .dok-chip,
+  .stok-chip-baris .stok-chip {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .keu-lap-baris {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 44px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .doc-search .input::placeholder {
+    font-size: 12px;
+  }
+  .keu-kartu {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
+  .keu-kartu > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 10px 7px;
+  }
+  .keu-kartu .angka {
+    font-size: 16px;
+    white-space: normal;
+  }
+  .keu-kartu .kartu-angka:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}
+#isi-customer .dok-daftar {
+  border: 1px solid var(--warna-garis);
+  border-radius: 12px;
+}
+@media (max-width: 359px) {
+  .keu-kartu .kartu-angka {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    padding: 12px;
+  }
+}
+@media (min-width: 520px) and (max-width: 767px) {
+  .keu-kartu .kartu-angka:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}

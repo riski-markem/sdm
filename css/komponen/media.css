@@ -1,0 +1,107 @@
+@media (max-width: 639px) {
+  .tabel-bungkus {
+    overflow: visible;
+  }
+  .tabel thead {
+    display: none;
+  }
+  .tabel,
+  .tabel tbody,
+  .tabel tr,
+  .tabel td {
+    display: block;
+    width: 100%;
+  }
+  .tabel tr {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--warna-garis);
+  }
+  .tabel td {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 4px 6px;
+    border: 0;
+    text-align: right;
+  }
+  .tabel td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--warna-teks-redup);
+    text-align: left;
+  }
+  .tabel td.aksi {
+    justify-content: flex-end;
+  }
+  .tabel td.aksi::before {
+    display: none;
+  }
+  .tabel .angka {
+    text-align: right;
+  }
+  .toolbar .tombol {
+    flex: 1 1 100%;
+  }
+}
+@media (min-width: 640px) {
+  .konten {
+    padding: 20px;
+  }
+  .grid-kartu {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .modal-lapis {
+    align-items: center;
+    padding: 20px;
+  }
+  .modal-kotak {
+    max-width: 640px;
+    border-radius: 14px;
+  }
+  .modal-kecil {
+    max-width: 460px;
+  }
+  .modal-besar {
+    max-width: 900px;
+  }
+  .baris-item {
+    grid-template-columns: minmax(0, 3fr) 90px minmax(0, 1.4fr) minmax(0, 1.2fr) auto;
+    align-items: center;
+  }
+  .baris-item select,
+  .baris-item textarea,
+  .baris-item .tombol {
+    grid-column: auto;
+  }
+  .baris-item textarea {
+    grid-column: span 3;
+  }
+  .baris-item-ringkas {
+    grid-template-columns: minmax(0, 1fr) 100px auto;
+  }
+  .baris-item-ringkas .tombol {
+    grid-column: auto;
+  }
+  .detail-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 960px) {
+  .grid-kartu {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .grid-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+  .tombol,
+  .subnav-tombol {
+    transition: none;
+  }
+}

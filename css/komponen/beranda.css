@@ -1,0 +1,104 @@
+@media screen {
+  .quick-grid.quick-grid-tiga {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .perhatian-daftar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .perhatian-baris {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 1px solid var(--warna-garis);
+    border-left-width: 4px;
+    border-radius: 12px;
+    background: var(--warna-kartu);
+    color: var(--warna-teks);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .perhatian-bahaya {
+    border-left-color: var(--warna-bahaya);
+  }
+  .perhatian-peringatan {
+    border-left-color: var(--warna-peringatan);
+  }
+  .perhatian-baris:active {
+    background: var(--warna-netral-latar);
+  }
+  .perhatian-baris:focus-visible {
+    outline: 2px solid var(--warna-aksen);
+    outline-offset: 2px;
+  }
+  .perhatian-angka {
+    min-width: 2.2ch;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--warna-utama);
+  }
+  .perhatian-bahaya .perhatian-angka {
+    color: var(--warna-bahaya);
+  }
+  .perhatian-peringatan .perhatian-angka {
+    color: var(--warna-peringatan);
+  }
+  .perhatian-teks {
+    flex: 1;
+    font-size: 0.95rem;
+  }
+  .perhatian-panah {
+    display: grid;
+    place-items: center;
+    color: var(--warna-teks-redup);
+  }
+  .perhatian-panah svg {
+    width: 20px;
+    height: 20px;
+  }
+  .backup-lipat {
+    padding: 0;
+  }
+  .backup-lipat summary {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .backup-lipat summary::-webkit-details-marker {
+    display: none;
+  }
+  .backup-lipat summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 1.25rem;
+    color: var(--warna-teks-redup);
+  }
+  .backup-lipat[open] summary {
+    border-bottom: 1px solid var(--warna-garis);
+  }
+  .backup-lipat[open] summary::after {
+    content: "\2212";
+  }
+  .backup-lipat > :not(summary) {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+  .backup-lipat > p {
+    margin-top: 14px;
+  }
+  .backup-lipat > .aksi-grup {
+    margin-bottom: 16px;
+  }
+}

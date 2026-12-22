@@ -1,0 +1,255 @@
+/* Dokumen */
+.buat-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 18px;
+  min-height: 44px;
+  flex: none;
+}
+.buat-doc svg {
+  margin-right: 4px;
+  width: 20px;
+}
+.doc-panel {
+  --gutter: 22px;
+  overflow: hidden;
+}
+.doc-search {
+  position: relative;
+  margin: var(--gutter) var(--gutter) 14px;
+}
+.doc-search svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #657995;
+  pointer-events: none;
+}
+.doc-search .input {
+  padding-left: 43px;
+  width: 100%;
+  background: #fafbfd;
+}
+.doc-search .input:focus {
+  background: white;
+}
+.doc-panel .kosong,
+.doc-panel .dok-ringkasan {
+  margin: var(--gutter);
+}
+.dok-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 var(--gutter);
+}
+.dok-filter .dok-chip-baris {
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 5px;
+  overflow: visible;
+}
+.dok-filter .dok-chip {
+  min-height: 37px;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  color: #485e79;
+}
+.dok-filter .dok-chip-lanjut .dok-chip {
+  border-color: var(--warna-garis);
+}
+.dok-filter .dok-chip:hover {
+  background: #f3f6fb;
+}
+.dok-filter .dok-chip[aria-pressed="true"] {
+  color: #154fae;
+  background: #e8f1ff;
+  border-color: #cfdefa;
+}
+.dok-hitung {
+  margin: 15px var(--gutter);
+  font-size: 13px;
+}
+.dok-daftar {
+  border: 0;
+  border-radius: 0;
+}
+.doc-columns,
+.dok-ringkas {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  padding: 16px var(--gutter);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(
+      0,
+      1fr
+    ) minmax(0, 0.87fr) 22px;
+}
+.doc-columns {
+  background: #f6f8fc;
+  border-block: 1px solid var(--warna-garis);
+  font-size: 12px;
+  font-weight: 600;
+  color: #516581;
+  padding-block: 12px;
+}
+.doc-columns :nth-child(4),
+.dok-nilai {
+  text-align: right;
+}
+.doc-columns :nth-child(5) {
+  text-align: center;
+}
+.doc-id,
+.dok-status-list,
+.doc-icon,
+.doc-arrow {
+  display: flex;
+  align-items: center;
+}
+.doc-id {
+  gap: 12px;
+  min-width: 0;
+}
+.doc-icon {
+  flex: none;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: #235abd;
+  background: #e9f1ff;
+}
+.jenis-surat-jalan,
+.jenis-customer {
+  background: #def7f3;
+  color: #057665;
+}
+.jenis-laporan-servis,
+.jenis-stok {
+  background: #fff3de;
+  color: #a35c06;
+}
+.jenis-invoice {
+  background: #f0eaff;
+  color: #7044c2;
+}
+.dok-nomor,
+.dok-klien,
+.dok-nilai,
+.doc-date {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dok-nomor {
+  font-weight: 650;
+}
+.dok-sub,
+.doc-date,
+.doc-null,
+.doc-arrow {
+  color: var(--warna-teks-redup);
+}
+.dok-sub {
+  font-size: 12px;
+}
+.dok-nilai {
+  font-variant-numeric: tabular-nums;
+}
+.dok-status-list {
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.dok-ringkas:hover,
+.dok-item[open] .dok-ringkas {
+  background: #f5f9ff;
+}
+.dok-item[open] .doc-arrow {
+  transform: rotate(180deg);
+}
+.dok-rinci {
+  padding: 18px var(--gutter);
+  background: #fbfdff;
+  box-shadow: inset 3px 0 #3473d2;
+}
+.dok-meta {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 15px;
+  margin-bottom: 18px;
+}
+.dok-meta div {
+  display: block;
+  font-size: 13px;
+}
+.dok-meta dd {
+  text-align: left;
+  margin: 3px 0 0;
+  font-weight: 550;
+}
+.dok-rinci .tombol {
+  font-size: 13px;
+  padding: 7px 14px;
+  min-height: 38px;
+}
+.dok-rinci .tombol-wa {
+  color: #087345;
+  background: #e6f8ef;
+  border-color: #bfead3;
+}
+.dok-rinci .tombol-email {
+  color: #1655aa;
+  background: #ebf3ff;
+  border-color: #caddfc;
+}
+@media (max-width: 1199px) {
+  .doc-columns {
+    display: none;
+  }
+  .dok-daftar {
+    border-top: 1px solid var(--warna-garis);
+  }
+  .dok-ringkas {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr) 20px;
+    grid-template-areas: "id klien status panah" "id tgl nilai panah";
+    gap: 4px 12px;
+  }
+  .doc-id {
+    grid-area: id;
+  }
+  .dok-klien {
+    grid-area: klien;
+  }
+  .doc-date {
+    grid-area: tgl;
+    font-size: 12px;
+  }
+  .dok-status-list {
+    grid-area: status;
+    justify-content: flex-end;
+  }
+  .dok-nilai {
+    grid-area: nilai;
+  }
+  .doc-null {
+    display: none;
+  }
+  .doc-arrow {
+    grid-area: panah;
+  }
+  .metric {
+    padding: 16px;
+    column-gap: 10px;
+  }
+  .metric .doc-icon {
+    width: 38px;
+    height: 38px;
+  }
+}

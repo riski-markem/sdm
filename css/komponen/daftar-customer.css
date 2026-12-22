@@ -1,0 +1,100 @@
+@media screen {
+  .cust-baris {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--warna-garis);
+    background: transparent;
+    color: var(--warna-teks);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cust-baris:last-child {
+    border-bottom: 0;
+  }
+  .cust-baris:active {
+    background: var(--warna-netral-latar);
+  }
+  .cust-baris:focus-visible {
+    outline: 2px solid var(--warna-aksen);
+    outline-offset: -2px;
+  }
+  .cust-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .cust-nama {
+    font-size: 0.98rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .cust-sub {
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+    overflow-wrap: anywhere;
+  }
+  .cust-status {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+    max-width: 45%;
+    text-align: right;
+  }
+  .cust-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--warna-teks-redup);
+  }
+  .cust-titik {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--warna-garis);
+  }
+  .cust-titik-bahaya {
+    background: var(--warna-bahaya);
+  }
+  .cust-titik-info {
+    background: var(--warna-info);
+  }
+  .cust-titik-ok {
+    background: var(--warna-ok);
+  }
+  .cust-titik-netral {
+    background: #a7b1be;
+  }
+  .crm-detail .crm-profile-head {
+    margin-bottom: 12px;
+  }
+  .crm-detail .aksi-grup {
+    flex-wrap: wrap;
+  }
+  .crm-lainnya {
+    margin: 8px 0 4px;
+  }
+  .crm-lainnya summary {
+    min-height: 40px;
+    padding: 8px 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--warna-aksen);
+    cursor: pointer;
+  }
+  .crm-lainnya .aksi-grup {
+    padding-bottom: 8px;
+  }
+  .crm-tab {
+    margin: 12px 0;
+  }
+}

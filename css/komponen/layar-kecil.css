@@ -1,0 +1,294 @@
+@media screen and (max-width: 767px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-kepala-isi {
+    padding: 8px 12px;
+  }
+  .app-brand-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .tombol-instal {
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  .navigasi {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 25;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    padding: 5px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid var(--warna-garis);
+    box-shadow: 0 -4px 18px #193b610d;
+    overflow: visible;
+  }
+  .nav-tombol {
+    min-width: 0;
+    min-height: 56px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    border-radius: 11px;
+    color: #52647a;
+    padding: 5px 0;
+    font-size: 0.67rem;
+    line-height: 1.2;
+  }
+  .nav-tombol svg {
+    width: 22px;
+    height: 22px;
+  }
+  .nav-tombol:hover {
+    color: var(--warna-utama);
+  }
+  .nav-tombol.aktif {
+    color: #174e89;
+    background: #e9f1fb;
+    font-weight: 750;
+  }
+  .konten {
+    padding: 16px 12px 22px;
+  }
+  .panel {
+    padding: 13px;
+  }
+  .subnav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    background: #e5ebf3;
+    padding: 4px;
+    border-radius: 12px;
+    overflow: visible;
+  }
+  .subnav-tombol {
+    min-width: 0;
+    white-space: normal;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font-size: 0.79rem;
+    line-height: 1.2;
+  }
+  .subnav-tombol.aktif {
+    background: #fff;
+    color: var(--warna-utama);
+    box-shadow: 0 1px 5px #193b611a;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toolbar input[type="search"],
+  .toolbar .tombol {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .toolbar select:only-of-type:not([data-filter="stok-kategori"]) {
+    grid-column: 1/-1;
+  }
+  .toolbar .cek {
+    white-space: normal;
+    min-height: 44px;
+    font-size: 0.82rem;
+  }
+  .toolbar .cek input {
+    flex-shrink: 0;
+  }
+  .tabel-bungkus {
+    overflow: visible;
+  }
+  .tabel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    display: table-header-group;
+  }
+  .tabel,
+  .tabel tbody {
+    display: block;
+    width: 100%;
+  }
+  .tabel tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .tabel tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--warna-garis);
+    border-radius: 13px;
+    box-shadow: var(--bayangan);
+  }
+  .tabel td,
+  .tabel .angka {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 8px;
+    padding: 5px 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+    width: 100%;
+    font-size: 0.85rem;
+    align-items: start;
+  }
+  .tabel td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 550;
+    text-align: left;
+    color: var(--warna-teks-redup);
+    overflow-wrap: anywhere;
+  }
+  .tabel td:first-child {
+    font-weight: 700;
+    color: var(--warna-utama);
+  }
+  .tabel td.aksi {
+    display: block;
+    border-top: 1px solid #e7edf3;
+    margin-top: 7px;
+    padding: 9px 0 0;
+    white-space: normal;
+  }
+  .tabel td.aksi::before {
+    display: none;
+  }
+  .tabel .aksi-grup {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .tabel .aksi .tombol {
+    min-height: 44px;
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+  #isi-stok .tabel td[data-label="Nama Barang"] {
+    order: -1;
+    display: block;
+    text-align: left;
+    font-size: 1.04rem;
+    font-weight: 750;
+    color: var(--warna-teks);
+    padding: 0 0 6px;
+  }
+  #isi-stok .tabel td[data-label="Nama Barang"]::before {
+    display: none;
+  }
+  #isi-stok .tabel td[data-label="Stok"] .nilai-sel {
+    font-size: 1.03rem;
+    font-weight: 750;
+  }
+  .panel .tabel tr {
+    box-shadow: none;
+    background: #f9fbfd;
+  }
+  .modal-lapis {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .modal-kotak {
+    max-width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+  .modal-isi {
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .modal-isi .field {
+    flex: 1 1 100%;
+  }
+  .modal-isi .modal-kaki {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    z-index: 1;
+    padding: 12px 0 3px;
+    box-shadow: 0 -8px 12px #fff;
+  }
+  .modal-kaki .tombol {
+    flex: 1 1 auto;
+  }
+  .modal-isi .baris-item .tombol {
+    min-height: 44px;
+  }
+  #dialog-root .modal-kotak {
+    max-width: 460px;
+  }
+  #toast-root {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  body.modal-terbuka #toast-root {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media screen and (max-width: 370px) {
+  .app-brand-icon {
+    display: none;
+  }
+  .app-kepala-isi {
+    gap: 5px;
+  }
+  .app-subjudul {
+    font-size: 0.65rem;
+  }
+  .quick-button {
+    font-size: 0.68rem;
+  }
+  .status-koneksi {
+    font-size: 0.62rem;
+  }
+}
+@media screen and (min-width: 768px) {
+  .app-kepala-isi {
+    padding: 12px 24px;
+  }
+  .navigasi {
+    padding: 0 24px;
+  }
+  .konten {
+    padding: 24px;
+  }
+  .quick-button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px;
+    min-height: 65px;
+    font-size: 0.9rem;
+  }
+  .quick-grid {
+    gap: 12px;
+  }
+  .quick-add {
+    position: static;
+    margin-left: auto;
+  }
+  .grid-kartu {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .modal-kotak {
+    border-radius: 18px;
+  }
+  .modal-isi .baris-item {
+    grid-template-columns: minmax(0, 3fr) 90px minmax(0, 1.4fr) minmax(0, 1.2fr) auto;
+  }
+  .modal-isi .baris-item-ringkas {
+    grid-template-columns: minmax(0, 1fr) 100px auto;
+  }
+}

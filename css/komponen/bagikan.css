@@ -1,0 +1,135 @@
+@media screen {
+  .quick-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #fff;
+  }
+  .quick-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .quick-stok {
+    background: #f57c00;
+  }
+  .quick-dokumen {
+    background: #00897b;
+  }
+  .quick-sj {
+    background: #1e88e5;
+  }
+  .quick-servis {
+    background: #e91e63;
+  }
+  .nav-tombol .ikon-dashboard {
+    color: #90caf9;
+  }
+  .nav-tombol .ikon-stok {
+    color: #ffb74d;
+  }
+  .nav-tombol .ikon-produksi {
+    color: #b39ddb;
+  }
+  .nav-tombol .ikon-dokumen {
+    color: #4db6ac;
+  }
+  .nav-tombol .ikon-customer {
+    color: #81c784;
+  }
+  .inv-metric-menipis .ikon-alert {
+    color: #f57c00;
+  }
+  .inv-metric-habis .ikon-alert {
+    color: #d32f2f;
+  }
+}
+@media screen and (max-width: 767px) {
+  .nav-tombol .ikon-dashboard {
+    color: #1e88e5;
+  }
+  .nav-tombol .ikon-stok {
+    color: #f57c00;
+  }
+  .nav-tombol .ikon-produksi {
+    color: #7e57c2;
+  }
+  .nav-tombol .ikon-dokumen {
+    color: #00897b;
+  }
+  .nav-tombol .ikon-customer {
+    color: #43a047;
+  }
+  .nav-dashboard.aktif {
+    background: #e3f2fd;
+  }
+  .nav-stok.aktif {
+    background: #fff3e0;
+  }
+  .nav-produksi.aktif {
+    background: #ede7f6;
+  }
+  .nav-dokumen.aktif {
+    background: #e0f2f1;
+  }
+  .nav-customer.aktif {
+    background: #e8f5e9;
+  }
+}
+.bagikan-kertas {
+  width: 100%;
+  overflow: hidden;
+  background: #d9dde3;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+}
+.bagikan-skala {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.bagikan-bingkai {
+  display: block;
+  border: 0;
+  background: #fff;
+}
+.bagikan-info {
+  margin: 12px 0 8px;
+  word-break: break-word;
+}
+.bagikan-info + .info {
+  margin-top: 0;
+}
+.bagikan-aksi {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.tombol-bagikan {
+  width: 100%;
+  min-width: 0;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.tombol-wa,
+.tombol-wa:hover {
+  color: #fff;
+  background: #1f8a4c;
+  border-color: #1f8a4c;
+}
+.tombol-wa:hover {
+  background: #197040;
+}
+.tombol-email,
+.tombol-email:hover {
+  color: #fff;
+  background: var(--warna-aksen);
+  border-color: var(--warna-aksen);
+}
+.tombol-email:hover {
+  background: var(--warna-utama);
+}
+.tombol-bagikan:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

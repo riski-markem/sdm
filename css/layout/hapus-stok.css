@@ -1,0 +1,61 @@
+/* Aksi terpisah agar membuka detail tidak memicu penghapusan. */
+.stok-entri {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  gap: 6px;
+}
+.stok-entri + .stok-entri {
+  border-top: 1px solid var(--warna-garis);
+}
+.stok-entri .stok-baris {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+}
+.stok-entri .stok-jumlah {
+  max-width: 44%;
+}
+.stok-entri .stok-jumlah,
+.stok-entri .stok-sub,
+#dialog-root .teks-dialog {
+  overflow-wrap: anywhere;
+}
+.stok-hapus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  color: #b12b30;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stok-hapus:is(:hover, :focus-visible, :active) {
+  background: #fff0ef;
+}
+@media (max-width: 639px) {
+  .stok-entri {
+    padding-right: 5px;
+    gap: 0;
+  }
+  .stok-entri .stok-baris {
+    padding: 12px 6px 12px 12px;
+    gap: 8px;
+  }
+  .stok-entri .stok-nama {
+    font-size: 14px;
+  }
+  .stok-entri .stok-jumlah {
+    font-size: 17px;
+  }
+  .stok-hapus span {
+    display: none;
+  }
+}

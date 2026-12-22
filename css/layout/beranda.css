@@ -1,0 +1,76 @@
+/* Beranda */
+.metrics,
+.quick-grid.quick-grid-tiga {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.metrics {
+  margin-bottom: 28px;
+}
+.metric,
+.quick-button,
+.backup-lipat,
+.perhatian-daftar,
+.doc-panel {
+  background: white;
+  border: 1px solid var(--warna-garis);
+  border-radius: 14px;
+  box-shadow: var(--bayangan);
+}
+.metric {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 16px;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+  padding: 22px;
+  color: var(--warna-teks-redup);
+  font-size: 14px;
+  font-weight: 500;
+}
+.metric strong {
+  font-size: 29px;
+  color: var(--warna-teks);
+  line-height: 1.25;
+}
+.metric .doc-icon {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+}
+.metric:hover,
+.quick-button:hover {
+  border-color: #a6c4f6;
+  background: #fafdff;
+}
+.quick-button {
+  min-height: 76px;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 12px 18px;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--warna-teks);
+}
+.quick-button:after {
+  content: "›";
+  margin-left: auto;
+  color: #7d90ac;
+  font-size: 22px;
+}
+.quick-icon {
+  background: #edf4ff;
+  color: #205bbe;
+}
+.section-heading h2 {
+  font-size: 17px;
+  letter-spacing: -0.35px;
+}
+.backup-lipat {
+  margin-top: 24px;
+}
+.perhatian-daftar {
+  overflow: hidden;
+}

@@ -1,0 +1,237 @@
+/* Dimuat khusus layar. Tata letak surat dan cetak tetap terpisah. */
+:root {
+  --navy: #112a49;
+  --warna-utama: #195ac5;
+  --warna-utama-gelap: #124798;
+  --warna-latar: #f4f7fb;
+  --warna-teks: #152942;
+  --warna-teks-redup: #586c85;
+  --warna-garis: #dfe6ef;
+  --bayangan: 0 2px 5px #14396d06;
+  --rail: 244px;
+}
+body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+:focus-visible {
+  outline: 3px solid #5b9df8;
+  outline-offset: -3px;
+}
+.app-kepala {
+  background: var(--navy);
+}
+.app-subjudul {
+  display: block;
+  font-size: 11px;
+  color: #c4d4e8;
+  opacity: 1;
+}
+.app-nama {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+.app-brand-icon {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+}
+.app-kepala-aksi {
+  gap: 10px;
+}
+.status-koneksi {
+  font-size: 12px;
+  color: white;
+  gap: 7px;
+  font-weight: 500;
+}
+.status-koneksi:before {
+  width: 8px;
+  height: 8px;
+}
+.tombol-instal {
+  border-radius: 9px;
+  min-height: 38px;
+}
+.konten {
+  max-width: 1400px;
+  padding: 36px clamp(24px, 3.3vw, 58px) 60px;
+}
+.konten > *,
+.stok-daftar,
+.dok-ringkasan,
+.dok-daftar,
+.dok-chip-baris {
+  max-width: none;
+  min-width: 0;
+}
+.konten[data-halaman="produksi"] {
+  max-width: 860px;
+}
+.page-heading {
+  margin: 0 0 26px;
+  gap: 12px;
+}
+.page-heading h1 {
+  margin: 0;
+  font-size: 29px;
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+.page-heading p {
+  display: block;
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.tgl-hari {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--warna-teks-redup);
+}
+.tgl-hari svg {
+  width: 17px;
+}
+.tombol,
+.input,
+.output {
+  border-radius: 9px;
+}
+.tombol {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 42px;
+}
+.input {
+  font-size: 14px;
+  min-height: 44px;
+  border-color: #d5dfea;
+}
+.tombol-utama {
+  background: var(--warna-utama);
+  border-color: var(--warna-utama);
+  color: white;
+}
+.tombol-utama:hover {
+  background: var(--warna-utama-gelap);
+}
+.badge {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.badge-ok {
+  color: #08744f;
+  background: #def7ed;
+}
+.badge-peringatan {
+  color: #8d5400;
+}
+.stok-chip-baris {
+  flex-wrap: wrap;
+}
+@media (min-width: 768px) {
+  body {
+    padding-left: var(--rail);
+  }
+  .app-kepala {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    overflow: auto;
+  }
+  .app-kepala-isi {
+    display: contents;
+  }
+  .app-kepala {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    padding: 30px 14px 20px;
+  }
+  .app-brand-icon {
+    justify-self: center;
+  }
+  .app-kepala-aksi,
+  .navigasi {
+    grid-column: 1/-1;
+    width: 100%;
+    flex-direction: column;
+  }
+  .app-kepala-aksi {
+    grid-row: 3;
+    border-top: 1px solid #ffffff21;
+    padding: 20px 10px 0;
+    align-items: flex-start;
+  }
+  .navigasi {
+    align-self: start;
+    margin: 28px 0;
+    padding: 22px 0 0;
+    gap: 6px;
+    border-top: 1px solid #ffffff21;
+  }
+  .nav-tombol {
+    padding: 0 16px;
+    gap: 14px;
+    border: 0;
+    border-radius: 9px;
+    color: #c2d2e7;
+    font-size: 14px;
+    font-weight: 550;
+    min-height: 46px;
+  }
+  .nav-tombol svg {
+    width: 20px;
+    height: 20px;
+  }
+  .nav-tombol:hover {
+    background: #ffffff10;
+  }
+  .nav-tombol.aktif {
+    background: #215fc7;
+    color: white;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  :root {
+    --rail: 96px;
+  }
+  .app-kepala {
+    grid-template-columns: 1fr;
+    padding: 22px 7px;
+  }
+  .app-merek,
+  .instal-lanjut {
+    display: none;
+  }
+  .app-kepala-aksi {
+    align-items: center;
+    padding-inline: 0;
+  }
+  .nav-tombol {
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 0;
+    font-size: 12px;
+  }
+  .status-tunggu {
+    font-size: 0;
+  }
+  .konten {
+    padding: 26px 22px 48px;
+  }
+  .tgl-hari {
+    display: none;
+  }
+}

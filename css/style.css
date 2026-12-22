@@ -1,0 +1,22 @@
+/* Pertahankan urutan ini agar prioritas gaya tidak berubah. */
+@import "./komponen/dasar.css";
+@import "./komponen/panel.css";
+@import "./komponen/form.css";
+@import "./komponen/modal.css";
+@import "./komponen/media.css";
+@import "./komponen/navigasi.css";
+@import "./komponen/layar-kecil.css";
+@import "./komponen/inventaris.css";
+@import "./komponen/produksi.css";
+@import "./komponen/form-dokumen.css";
+@import "./komponen/servis.css";
+@import "./komponen/customer.css";
+@import "./komponen/bagikan.css";
+@import "./komponen/invoice.css";
+@import "./komponen/tema.css";
+@import "./komponen/beranda.css";
+@import "./komponen/form-produksi.css";
+@import "./komponen/stok.css";
+@import "./komponen/dokumen.css";
+@import "./komponen/daftar-customer.css";
+@import "./komponen/keuangan.css";

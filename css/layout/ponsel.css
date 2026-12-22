@@ -1,0 +1,182 @@
+@media (max-width: 767px) {
+  .konten {
+    padding: 22px 14px 28px;
+  }
+  .app-kepala-isi {
+    padding: 12px 14px;
+    gap: 9px;
+  }
+  .app-nama {
+    font-size: 15px;
+  }
+  .app-subjudul {
+    font-size: 10px;
+  }
+  .status-koneksi,
+  .tgl-hari,
+  .buat-doc span,
+  .instal-lanjut {
+    font-size: 0;
+    gap: 0;
+  }
+  .tgl-hari,
+  .buat-doc span,
+  .instal-lanjut {
+    display: none;
+  }
+  .navigasi {
+    grid-template-columns: 1fr 0.72fr 1fr 1.08fr 1.12fr 1.12fr;
+  }
+  .nav-tombol span {
+    font-size: clamp(9px, 2.6vw, 12px);
+    letter-spacing: -0.25px;
+  }
+  .nav-tombol.aktif {
+    color: #164fae;
+  }
+  .page-heading {
+    margin-bottom: 18px;
+  }
+  .page-heading h1 {
+    font-size: 24px;
+  }
+  .page-heading p {
+    font-size: 13px;
+  }
+  [data-halaman="dokumen"] .page-heading p {
+    display: none;
+  }
+  .buat-doc {
+    padding: 0 14px;
+  }
+  .metrics,
+  .quick-grid.quick-grid-tiga {
+    gap: 8px;
+  }
+  .metric,
+  .quick-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 3px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .quick-button:after {
+    display: none;
+  }
+  .metric strong {
+    font-size: 23px;
+  }
+  .section-heading h2 {
+    font-size: 16px;
+  }
+  .input {
+    font-size: 16px;
+  }
+  .doc-panel {
+    --gutter: 14px;
+  }
+  .doc-search .input::placeholder {
+    font-size: 13px;
+  }
+  .doc-search .input {
+    padding-left: 34px;
+    padding-right: 4px;
+  }
+  .doc-search svg {
+    left: 10px;
+    width: 17px;
+  }
+  .dok-filter {
+    display: block;
+  }
+  .dok-filter .dok-chip-baris {
+    display: inline;
+  }
+  .dok-filter .dok-chip {
+    margin: 2px;
+    padding: 0 9px;
+    font-size: 12px;
+    min-height: 40px;
+    border-color: var(--warna-garis);
+  }
+  .dok-hitung {
+    margin-block: 10px;
+  }
+  .dok-rinci .aksi-grup {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dok-rinci .tombol {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px;
+    white-space: normal;
+  }
+  .dok-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stok-chip-baris .stok-chip {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .dok-ringkas {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    grid-template-areas: "id status panah" "klien klien klien" "tgl nilai nilai";
+    gap: 6px 8px;
+  }
+  .doc-id {
+    gap: 8px;
+  }
+  .dok-status-list {
+    max-width: 90px;
+  }
+  .dok-status-list .badge {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  .dok-klien {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .dok-nilai {
+    max-width: 42vw;
+    font-size: 12px;
+  }
+  .doc-id .doc-icon {
+    width: 32px;
+    height: 36px;
+  }
+  .doc-arrow svg {
+    width: 16px;
+  }
+}
+@media (max-width: 374px) {
+  .konten {
+    padding-inline: 10px;
+  }
+  .doc-panel {
+    --gutter: 10px;
+  }
+  .app-kepala-isi {
+    padding-inline: 10px;
+  }
+  .app-nama {
+    font-size: 14px;
+  }
+  .doc-id .doc-icon {
+    display: none;
+  }
+  .dok-nomor {
+    font-size: 12px;
+  }
+  .metric,
+  .quick-button {
+    font-size: 11px;
+  }
+}

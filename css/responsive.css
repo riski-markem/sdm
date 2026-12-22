@@ -1,0 +1,7 @@
+/* Pertahankan urutan ini agar prioritas gaya tidak berubah. */
+@import "./layout/aplikasi.css";
+@import "./layout/beranda.css";
+@import "./layout/dokumen.css";
+@import "./layout/ponsel.css";
+@import "./layout/penyesuaian.css";
+@import "./layout/hapus-stok.css";

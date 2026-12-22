@@ -1,0 +1,219 @@
+.kartu {
+  background: var(--warna-kartu);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+  box-shadow: var(--bayangan);
+}
+.panel {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.panel-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.grid-kartu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.grid-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.grid-panel .panel {
+  margin-bottom: 0;
+}
+.kartu-angka {
+  padding: 14px 16px;
+}
+.kartu-angka .angka {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--warna-utama);
+}
+.kartu-angka .label {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--warna-teks-redup);
+}
+.kartu-bahaya {
+  border-color: #efb9b4;
+  background: var(--warna-bahaya-latar);
+}
+.kartu-bahaya .angka {
+  color: var(--warna-bahaya);
+}
+.kartu-peringatan {
+  border-color: #f0d594;
+  background: var(--warna-peringatan-latar);
+}
+.kartu-peringatan .angka {
+  color: var(--warna-peringatan);
+}
+.subnav {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+.subnav-tombol {
+  flex-shrink: 0;
+  appearance: none;
+  min-height: 38px;
+  padding: 6px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--warna-teks-redup);
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.subnav-tombol:hover {
+  color: var(--warna-teks);
+  background: #f1f4f8;
+}
+.subnav-tombol:focus-visible {
+  outline: 2px solid var(--warna-aksen);
+  outline-offset: 2px;
+}
+.subnav-tombol.aktif {
+  color: #fff;
+  background: var(--warna-utama);
+  border-color: var(--warna-utama);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.toolbar .input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.toolbar .tombol {
+  flex-shrink: 0;
+}
+.cek {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cek input {
+  width: 18px;
+  height: 18px;
+}
+.ringkasan {
+  font-size: 0.85rem;
+  color: var(--warna-teks-redup);
+  margin-bottom: 8px;
+}
+.tombol {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--warna-teks);
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+}
+.tombol:hover {
+  background: #f1f4f8;
+  border-color: #c3ccd8;
+}
+.tombol:focus-visible,
+.nav-tombol:focus-visible,
+.tombol-ikon:focus-visible {
+  outline: 2px solid var(--warna-aksen);
+  outline-offset: 2px;
+}
+.tombol:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tombol-utama {
+  color: #fff;
+  background: var(--warna-utama);
+  border-color: var(--warna-utama);
+}
+.tombol-utama:hover {
+  background: var(--warna-utama-gelap);
+  border-color: var(--warna-utama-gelap);
+}
+.tombol-bahaya {
+  color: var(--warna-bahaya);
+  border-color: #e6b3ae;
+}
+.tombol-bahaya:hover {
+  background: var(--warna-bahaya-latar);
+  border-color: var(--warna-bahaya);
+}
+.tombol-utama.tombol-bahaya,
+.modal-kaki .tombol-bahaya {
+  color: #fff;
+  background: var(--warna-bahaya);
+  border-color: var(--warna-bahaya);
+}
+.tombol-utama.tombol-bahaya:hover,
+.modal-kaki .tombol-bahaya:hover {
+  background: #a62f27;
+  border-color: #a62f27;
+}
+.tombol-kecil {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  border-radius: 6px;
+}
+.tombol-ikon {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--warna-teks-redup);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tombol-ikon:hover {
+  background: var(--warna-netral-latar);
+  color: var(--warna-teks);
+}
+.aksi-grup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

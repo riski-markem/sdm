@@ -1,0 +1,139 @@
+@media screen {
+  :root {
+    --warna-latar: #f6f8fb;
+    --warna-garis: #e5eaf0;
+    --warna-teks-redup: #5b6b7e;
+    --radius: 12px;
+    --bayangan: 0 1px 2px rgba(25, 59, 97, 0.04);
+  }
+  body {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  h3 {
+    margin: 20px 0 10px;
+  }
+  .app-kepala {
+    box-shadow: none;
+  }
+  .app-kepala-isi {
+    padding: 10px 16px;
+  }
+  .app-brand-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 8px;
+  }
+  .app-nama {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .app-subjudul {
+    display: none;
+  }
+  .status-koneksi {
+    padding: 0;
+    font-size: 0;
+    line-height: 1;
+    background: none;
+  }
+  .status-koneksi::before {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+  }
+  .page-heading {
+    margin: 0 0 16px;
+  }
+  .page-heading h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .page-heading p {
+    display: none;
+  }
+  .section-heading {
+    margin: 0 0 12px;
+  }
+  .section-heading h2 {
+    font-size: 1.05rem;
+  }
+  .section-heading span {
+    display: none;
+  }
+  .quick-actions {
+    margin-bottom: 24px;
+  }
+  .quick-grid {
+    gap: 10px;
+  }
+  .quick-button {
+    min-height: 84px;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: none;
+    font-size: 0.78rem;
+  }
+  .quick-add {
+    display: none;
+  }
+  .grid-kartu {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .kartu-angka {
+    min-height: 0;
+    padding: 14px;
+  }
+  .kartu-angka .angka {
+    font-size: 1.5rem;
+  }
+  .kartu-angka .label {
+    font-size: 0.82rem;
+  }
+  .kpi-icon {
+    display: none;
+  }
+  .kartu,
+  .panel {
+    border-color: var(--warna-garis);
+    box-shadow: none;
+  }
+  .panel {
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .toolbar {
+    gap: 10px;
+  }
+  .input,
+  .toolbar input[type="search"],
+  .toolbar select,
+  .toolbar .tombol {
+    min-height: 46px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+  .tombol {
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+  .tombol-kecil {
+    min-height: 40px;
+  }
+  .badge {
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .badge-info,
+  .badge-netral {
+    padding-right: 0;
+    padding-left: 0;
+    background: transparent;
+    color: var(--warna-teks-redup);
+  }
+}
