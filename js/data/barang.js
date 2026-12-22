@@ -1,0 +1,68 @@
+const KATEGORI_BARANG = [
+  'Bahan Baku (Bulk)',
+  'Kemasan Kosong',
+  'Barang Jadi (Cairan)',
+  'Barang Jadi (Tinta)',
+  'Consumables & Chip',
+  'Sparepart & Aksesoris',
+  'Unit Mesin',
+  'Unit Mesin & Aksesoris',
+];
+
+const PPN_RATE = 0.11;
+const MASA_BERLAKU_HARI = 14;
+const BERAT_DRIGEN_KG = 25;
+
+function buatItemMaster(kode, nama, kategori, satuan) {
+  return {
+    id: kode,
+    kode: kode,
+    nama: nama,
+    kategori: kategori,
+    satuan: satuan,
+    seri: '',
+    stok: 0,
+    minStok: 0,
+    hargaDefault: 0,
+  };
+}
+
+const MASTER_ITEMS_AWAL = [
+  buatItemMaster('BB-001', 'Drigen Bahan Baku (25 kg)', 'Bahan Baku (Bulk)', 'Kg'),
+  buatItemMaster('ITM-01', 'TIJ X-Jet BP Series', 'Unit Mesin', 'Unit'),
+  buatItemMaster('ITM-02', 'Chip BP Series', 'Consumables & Chip', 'Pcs'),
+  buatItemMaster('ITM-03', 'Tinta CIJ Linx', 'Barang Jadi (Tinta)', 'Botol'),
+  buatItemMaster('ITM-04', 'Cleaner (1 Liter)', 'Barang Jadi (Cairan)', 'Botol'),
+  buatItemMaster('ITM-05', 'Botol Cleaner', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-06', 'Solvent CIJ Linx (500ml)', 'Barang Jadi (Cairan)', 'Botol'),
+  buatItemMaster('ITM-07', 'CIJ Aricode', 'Unit Mesin', 'Unit'),
+  buatItemMaster('ITM-08', 'Botol Solvent Aricode', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-09', 'Solvent Aricode (700ml)', 'Barang Jadi (Cairan)', 'Botol'),
+  buatItemMaster('ITM-10', 'Tinta Aricode', 'Barang Jadi (Tinta)', 'Botol'),
+  buatItemMaster('ITM-11', 'Conveyor Belt', 'Unit Mesin & Aksesoris', 'Unit'),
+  buatItemMaster('ITM-12', 'Cartridge 2590', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-13', 'Botol Solvent CIJ Linx', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-14', 'Cartridge 1 Inch Waterbase', 'Barang Jadi (Tinta)', 'Cartridge'),
+  buatItemMaster('ITM-15', 'Cartridge X-02', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-16', 'Tinta Kuning Aricode', 'Barang Jadi (Tinta)', 'Botol'),
+  buatItemMaster('ITM-17', 'Tinta 2 Warna Aricode', 'Barang Jadi (Tinta)', 'Botol'),
+  buatItemMaster('ITM-18', 'Tinta CIJ Linx 8900 x 1014', 'Barang Jadi (Tinta)', 'Botol'),
+  buatItemMaster('ITM-19', 'Tinta CIJ Linx 8900 x 1240', 'Barang Jadi (Tinta)', 'Botol'),
+  buatItemMaster('ITM-20', 'Botol Solvent CIJ Linx 8900', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-21', 'Cartridge X-02 Plus', 'Barang Jadi (Tinta)', 'Cartridge'),
+  buatItemMaster('ITM-22', 'Sticker Cleaner', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-23', 'Cartridge 1 Inch', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-24', 'Sticker Solvent Linx', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-25', 'Sticker X-01', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-26', 'Sticker X-02', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-27', 'Sticker X-03', 'Kemasan Kosong', 'Pcs'),
+  buatItemMaster('ITM-28', 'Cartridge 1/2 Inch X-01', 'Barang Jadi (Tinta)', 'Cartridge'),
+  buatItemMaster('ITM-29', 'Cartridge 1/2 Inch X-02', 'Barang Jadi (Tinta)', 'Cartridge'),
+  buatItemMaster('ITM-30', 'Cartridge 1 Inch X-03', 'Barang Jadi (Tinta)', 'Cartridge'),
+];
+
+function getMasterItemsAwal() {
+  return JSON.parse(JSON.stringify(MASTER_ITEMS_AWAL));
+}
+
+export { BERAT_DRIGEN_KG, KATEGORI_BARANG, MASA_BERLAKU_HARI, PPN_RATE, getMasterItemsAwal };
