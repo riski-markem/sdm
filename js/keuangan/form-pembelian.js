@@ -16,7 +16,13 @@ import {
   tutupModal,
 } from '../inti/modal.js';
 import { uiState } from '../inti/state.js';
-import { koreksiPembelian, simpanPembelian } from './pembelian.js';
+import { aksiHapus } from '../inti/konfirmasi.js';
+import {
+  hapusPembelian,
+  koreksiPembelian,
+  simpanPembelian,
+  ubahHargaPembelian,
+} from './pembelian.js';
 import { formatAngka, tanggalHariIni } from '../produksi/perhitungan.js';
 
 function htmlBarisPembelian() {
@@ -172,15 +178,65 @@ function bukaDetailPembelian(id) {
     '<div class="modal-kaki"><button type="button" class="tombol" data-aksi="tutu' +
     'p-modal">Tutup</button>' +
     (bisaKoreksi
-      ? htmlTombol(
+      ? htmlTombol('Ubah Harga', 'keu-pembelian-ubah', { id: p.id }, 'tombol-utama') +
+        htmlTombol(
           'Koreksi Pembelian',
           'keu-pembelian-koreksi',
           { id: p.id },
           'tombol-bahaya'
         )
       : '') +
+    (p.jenis === 'pembelian'
+      ? htmlTombol('Hapus', 'keu-pembelian-hapus', { id: p.id }, 'tombol-bahaya')
+      : '') +
     '</div>';
   bukaModal('Detail Pembelian', html, { jenis: 'keu-detail-pembelian', id: id });
+}
+
+function bukaFormUbahHarga(id) {
+  const p = cariRecord('purchases', id);
+  if (!p || p.jenis !== 'pembelian' || p.dikoreksiOleh)
+    return laporkanGagal('Harga pembelian ini tidak dapat diubah');
+  const isian = p.baris
+    .map(function (b) {
+      return fieldHtml(
+        b.nama + ' (' + formatAngka(b.qty) + ' ' + b.satuan + ')',
+        '<input class="input" name="harga" type="number" min="1" step="1" ' +
+          'inputmode="numeric" value="' +
+          escapeHtml(b.harga) +
+          '" required>'
+      );
+    })
+    .join('');
+  const html =
+    '<form data-form="keu-ubah-harga">' + isian + kakiFormHtml('Simpan Harga') + '</form>';
+  bukaModal('Ubah Harga Beli', html, { jenis: 'keu-ubah-harga', id: id });
+}
+
+async function simpanFormUbahHarga(form) {
+  const st = modalState;
+  if (!st || st.jenis !== 'keu-ubah-harga') return;
+  const daftarHarga = Array.from(form.querySelectorAll('[name="harga"]'), function (el) {
+    return el.value;
+  });
+  const hasil = await ubahHargaPembelian(st.id, daftarHarga);
+  if (!hasil.ok) return laporkanGagal(hasil.pesan);
+  tampilkanToast(hasil.pesan, 'ok');
+  tutupModal();
+  segarkanTab();
+}
+
+function prosesHapusPembelian(id) {
+  const p = cariRecord('purchases', id);
+  if (!p) return;
+  return aksiHapus(
+    'Hapus Pembelian',
+    'Pembelian ' + p.supplier + ' senilai ' + formatRupiah(p.total) + ' akan dihapus permanen.',
+    function () {
+      return hapusPembelian(id);
+    },
+    tutupModal
+  );
 }
 
 function bukaFormKoreksiPembelian(id) {
@@ -227,8 +283,11 @@ export {
   bukaDetailPembelian,
   bukaFormKoreksiPembelian,
   bukaFormPembelian,
+  bukaFormUbahHarga,
   htmlBarisPembelian,
   perbaruiTotalPembelian,
+  prosesHapusPembelian,
   simpanFormKoreksi,
   simpanFormPembelian,
+  simpanFormUbahHarga,
 };

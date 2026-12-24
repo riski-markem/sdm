@@ -172,7 +172,8 @@ function isiLaporanKeuangan(st) {
     aksi += htmlTombol('Buka Kembali Bulan', 'keu-buka', null, '');
   if (!dataApp.monthlyClosings.length && typeof getRiwayatImporAwal === 'function')
     aksi += htmlTombol('Muat Riwayat Excel', 'keu-impor', null, '');
-  if (aksi) html += '<div class="keu-aksi">' + aksi + '</div>';
+  aksi += htmlTombol('Hapus Data Sebelum Desember 2026', 'keu-reset', null, 'tombol-bahaya');
+  html += '<div class="keu-aksi">' + aksi + '</div>';
   return html;
 }
 

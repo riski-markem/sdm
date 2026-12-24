@@ -1,5 +1,13 @@
-import { cariRecord } from '../data/penyimpanan.js';
-import { renderTab } from '../inti/halaman.js';
+import { unduhBackupJson } from '../data/backup.js';
+import {
+  bersihkanData,
+  cariRecord,
+  dataApp,
+  refData,
+  sinkronLokalDariPath,
+} from '../data/penyimpanan.js';
+import { renderTab, segarkanTab } from '../inti/halaman.js';
+import { konfirmasi, laporkanGagal, tampilkanToast } from '../inti/modal.js';
 import { isiKeuangan } from './daftar.js';
 import {
   bukaFormBatalBiaya,
@@ -13,10 +21,13 @@ import {
   bukaDetailPembelian,
   bukaFormKoreksiPembelian,
   bukaFormPembelian,
+  bukaFormUbahHarga,
   htmlBarisPembelian,
   perbaruiTotalPembelian,
+  prosesHapusPembelian,
   simpanFormKoreksi,
   simpanFormPembelian,
+  simpanFormUbahHarga,
 } from './form-pembelian.js';
 import {
   aksiImporRiwayat,
@@ -28,6 +39,57 @@ import {
 } from './form-periode.js';
 import { geserBulan, stateKeuangan } from './laporan.js';
 import { bulanSekarang } from './periode.js';
+
+const AWAL_PEMBUKUAN = '2026-12';
+
+function susunHapusDataLama() {
+  const tulisan = {};
+  const lama = function (r) {
+    return String(r.bulan || r.tanggal || r.id).slice(0, 7) < AWAL_PEMBUKUAN;
+  };
+  const pembelianLama = new Set(
+    dataApp.purchases.filter(lama).map(function (p) {
+      return p.id;
+    })
+  );
+  dataApp.purchases.forEach(function (p) {
+    if (pembelianLama.has(p.id) || pembelianLama.has(p.refId))
+      tulisan['purchases/' + p.id] = null;
+  });
+  ['expenses', 'monthlyClosings'].forEach(function (koleksi) {
+    dataApp[koleksi].filter(lama).forEach(function (r) {
+      tulisan[koleksi + '/' + r.id] = null;
+    });
+  });
+  return tulisan;
+}
+
+async function hapusDataLama() {
+  const tulisan = bersihkanData(susunHapusDataLama());
+  const jumlah = Object.keys(tulisan).length;
+  if (!jumlah) return tampilkanToast('Tidak ada data sebelum Desember 2026', 'ok');
+  const lanjut = await konfirmasi(
+    'Hapus Data Sebelum Desember 2026',
+    jumlah +
+      ' catatan pembelian, biaya, dan tutup bulan akan dihapus permanen. ' +
+      'Stok dan invoice tidak berubah. File backup diunduh lebih dulu.',
+    'Backup & Hapus',
+    true
+  );
+  if (!lanjut) return;
+  try {
+    await unduhBackupJson();
+    await refData().update(tulisan);
+  } catch (err) {
+    return laporkanGagal('Gagal menghapus: ' + err.message);
+  }
+  Object.keys(tulisan).forEach(function (path) {
+    sinkronLokalDariPath(path, null);
+  });
+  stateKeuangan().bulan = bulanSekarang();
+  tampilkanToast(jumlah + ' catatan lama dihapus', 'ok');
+  segarkanTab();
+}
 
 const AKSI_KEUANGAN = {
   'keu-sub': function (el) {
@@ -50,6 +112,13 @@ const AKSI_KEUANGAN = {
   'keu-pembelian-detail': function (el) {
     bukaDetailPembelian(el.dataset.id);
   },
+  'keu-pembelian-ubah': function (el) {
+    bukaFormUbahHarga(el.dataset.id);
+  },
+  'keu-pembelian-hapus': function (el) {
+    return prosesHapusPembelian(el.dataset.id);
+  },
+  'keu-reset': hapusDataLama,
   'keu-pembelian-koreksi': function (el) {
     bukaFormKoreksiPembelian(el.dataset.id);
   },
@@ -66,6 +135,7 @@ const AKSI_KEUANGAN = {
 const FORM_KEUANGAN = {
   'keu-pembelian': simpanFormPembelian,
   'keu-koreksi': simpanFormKoreksi,
+  'keu-ubah-harga': simpanFormUbahHarga,
   'keu-biaya': simpanFormBiaya,
   'keu-batal-biaya': simpanFormBatalBiaya,
   'keu-tetap': simpanFormBiayaTetap,

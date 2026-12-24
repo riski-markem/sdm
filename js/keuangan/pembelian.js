@@ -1,9 +1,18 @@
-import { buatId, cariRecord, dataApp, refData } from '../data/penyimpanan.js';
+import {
+  bersihkanData,
+  buatId,
+  cariRecord,
+  dataApp,
+  refData,
+  upsertLokal,
+} from '../data/penyimpanan.js';
 import { jalankanTransaksiStok } from '../data/transaksi.js';
 import {
   MIN_ALASAN_KEUANGAN,
   bulanDariTanggal,
+  isBulanTerkunci,
   jalankanDenganKunci,
+  labelBulan,
   periksaTanggalTransaksi,
 } from './periode.js';
 import { bulatkan3, formatPesanKekurangan, tanggalHariIni } from '../produksi/perhitungan.js';
@@ -175,6 +184,83 @@ async function koreksiPembelian(id, alasan, pic) {
   });
 }
 
+async function ambilPembelian(id) {
+  const snap = await refData('purchases/' + id).once('value');
+  return snap.val();
+}
+
+async function ubahHargaPembelian(id, daftarHarga) {
+  return jalankanDenganKunci('koreksi-' + id, async function () {
+    const asli = await ambilPembelian(id);
+    if (!asli || asli.jenis !== 'pembelian')
+      return { ok: false, pesan: 'Pembelian tidak ditemukan' };
+    if (asli.dikoreksiOleh)
+      return { ok: false, pesan: 'Pembelian ini sudah dikoreksi, hapus lalu catat ulang' };
+    if (isBulanTerkunci(asli.bulan))
+      return { ok: false, pesan: 'Bulan ' + labelBulan(asli.bulan) + ' sudah ditutup' };
+    const baris = [];
+    let total = 0;
+    for (let i = 0; i < asli.baris.length; i++) {
+      const harga = Number(daftarHarga[i]);
+      if (!Number.isSafeInteger(harga) || harga <= 0)
+        return {
+          ok: false,
+          pesan: 'Baris ' + (i + 1) + ': harga beli harus bilangan bulat lebih dari 0',
+        };
+      const subtotal = Math.round(asli.baris[i].qty * harga);
+      total += subtotal;
+      baris.push(Object.assign({}, asli.baris[i], { harga: harga, total: subtotal }));
+    }
+    if (!Number.isSafeInteger(total) || total <= 0)
+      return { ok: false, pesan: 'Total pembelian tidak valid' };
+    const data = bersihkanData(
+      Object.assign({}, asli, {
+        id: id,
+        baris: baris,
+        total: total,
+        diubahPada: new Date().toISOString(),
+      })
+    );
+    await refData('purchases/' + id).set(data);
+    upsertLokal('purchases', data);
+    return { ok: true, pesan: 'Harga pembelian diperbarui', data: data };
+  });
+}
+
+async function hapusPembelian(id) {
+  return jalankanDenganKunci('koreksi-' + id, async function () {
+    const asli = await ambilPembelian(id);
+    if (!asli || asli.jenis !== 'pembelian')
+      return { ok: false, pesan: 'Pembelian tidak ditemukan' };
+    const koreksi = asli.dikoreksiOleh ? await ambilPembelian(asli.dikoreksiOleh) : null;
+    const terkunci = [asli, koreksi].find(function (p) {
+      return p && isBulanTerkunci(p.bulan);
+    });
+    if (terkunci)
+      return { ok: false, pesan: 'Bulan ' + labelBulan(terkunci.bulan) + ' sudah ditutup' };
+    const tulisan = {};
+    tulisan['purchases/' + id] = null;
+    const perubahan = {};
+    if (koreksi) tulisan['purchases/' + asli.dikoreksiOleh] = null;
+    else
+      asli.baris.forEach(function (b) {
+        perubahan[b.itemId] = -b.qty;
+      });
+    const hasil = await jalankanTransaksiStok(perubahan, tulisan);
+    if (!hasil.ok) {
+      const pesan = hasil.kekurangan.length
+        ? 'Tidak bisa dihapus, barang sudah terpakai. Gunakan Ubah Harga.\n' +
+          formatPesanKekurangan(hasil.kekurangan)
+        : 'Gagal menghapus: ' + (hasil.error || 'kesalahan tidak diketahui');
+      return { ok: false, pesan: pesan };
+    }
+    return {
+      ok: true,
+      pesan: koreksi ? 'Pembelian dan koreksinya dihapus' : 'Pembelian dihapus, stok disesuaikan',
+    };
+  });
+}
+
 function getDaftarPembelian(bulan) {
   return dataApp.purchases
     .filter(function (p) {
@@ -188,4 +274,10 @@ function getDaftarPembelian(bulan) {
     });
 }
 
-export { getDaftarPembelian, koreksiPembelian, simpanPembelian };
+export {
+  getDaftarPembelian,
+  hapusPembelian,
+  koreksiPembelian,
+  simpanPembelian,
+  ubahHargaPembelian,
+};
