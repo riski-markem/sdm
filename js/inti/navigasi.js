@@ -1,30 +1,18 @@
-import { escapeHtml } from '../dokumen/format.js';
 import { elById } from './elemen.js';
 import { ikonGaris } from './ikon-garis.js';
-import { TAB_APLIKASI, uiState } from './state.js';
+import { uiState } from './state.js';
 
 function renderNavigasi() {
   const nav = elById('navigasi');
   if (!nav) return;
-  nav.innerHTML = TAB_APLIKASI.map(function (t) {
-    const aktif = t.id === uiState.tab;
-    return (
-      '<button type="button" class="nav-tombol nav-' +
-      t.id +
-      (aktif ? ' aktif' : '') +
-      '" data-aksi="tab" data-tab="' +
-      t.id +
-      '"' +
-      (aktif ? ' aria-current="page"' : '') +
-      ' aria-label="' +
-      escapeHtml(t.label) +
-      '">' +
-      ikonGaris(t.id) +
-      '<span>' +
-      escapeHtml(t.id === 'dashboard' ? 'Beranda' : t.label) +
-      '</span></button>'
-    );
-  }).join('');
+  const diBeranda = uiState.tab === 'dashboard';
+  nav.style.display = diBeranda ? 'none' : '';
+  nav.style.gridTemplateColumns = '1fr';
+  nav.innerHTML = diBeranda
+    ? ''
+    : '<button type="button" class="nav-tombol nav-kembali" data-aksi="tab" data-tab="dashboard">' +
+      ikonGaris('dashboard') +
+      '<span>Kembali ke Beranda</span></button>';
 }
 
 function renderStatusKoneksi() {
