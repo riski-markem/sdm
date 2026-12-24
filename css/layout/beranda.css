@@ -74,3 +74,49 @@
 .perhatian-daftar {
   overflow: hidden;
 }
+.quick-grid.menu-utama {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.menu-utama .quick-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 16px 8px;
+  text-align: center;
+}
+.menu-utama .quick-button:after {
+  display: none;
+}
+.menu-utama .quick-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+.menu-utama .quick-icon svg {
+  width: 30px;
+  height: 30px;
+}
+.menu-utama small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--warna-teks-redup);
+}
+@media (max-width: 767px) {
+  .quick-grid.menu-utama {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .menu-utama .quick-button {
+    grid-column: span 2;
+    min-height: 124px;
+    padding: 14px 4px;
+  }
+  .menu-utama .quick-button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
